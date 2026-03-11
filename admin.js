@@ -12,22 +12,53 @@ document.addEventListener('DOMContentLoaded', async () => {
     let currentIconTarget = { idx: null, key: null, section: null };
 
     const commonIcons = [
-        { class: 'fas fa-bullhorn', name: 'Alert' },
+        // --- Spiritual & Church ---
         { class: 'fas fa-church', name: 'Church' },
         { class: 'fas fa-cross', name: 'Cross' },
         { class: 'fas fa-bible', name: 'Bible' },
         { class: 'fas fa-hands-praying', name: 'Prayer' },
         { class: 'fas fa-music', name: 'Worship' },
         { class: 'fas fa-microphone', name: 'Pastor' },
-        { class: 'fas fa-calendar-days', name: 'Event' },
+        { class: 'fas fa-dove', name: 'Holy Spirit' },
+        { class: 'fas fa-water', name: 'Baptism' },
+        { class: 'fas fa-bread-slice', name: 'Communion' },
+        { class: 'fas fa-heart', name: 'Love' },
+        { class: 'fas fa-shield-halved', name: 'Protection' },
+
+        // --- Community & Ministries ---
         { class: 'fas fa-users', name: 'Community' },
+        { class: 'fas fa-child', name: 'Kids' },
+        { class: 'fas fa-people-group', name: 'Fellowship' },
         { class: 'fas fa-hand-holding-heart', name: 'Charity' },
-        { class: 'fas fa-campground', name: 'Youth' },
+        { class: 'fas fa-graduation-cap', name: 'Education' },
+        { class: 'fas fa-globe', name: 'Missions' },
+        { class: 'fas fa-handshake', name: 'Welcome' },
+        { class: 'fas fa-leaf', name: 'Growth' },
+
+        // --- Events & Activities ---
+        { class: 'fas fa-calendar-days', name: 'Event' },
+        { class: 'fas fa-bullhorn', name: 'Alert' },
+        { class: 'fas fa-campground', name: 'Camp' },
+        { class: 'fas fa-cake-candles', name: 'Celebration' },
         { class: 'fas fa-sun', name: 'Sunday' },
         { class: 'fas fa-moon', name: 'Night' },
-        { class: 'fas fa-cake-candles', name: 'Birthday' },
-        { class: 'fas fa-briefcase-medical', name: 'Medical' },
-        { class: 'fas fa-heart', name: 'Love' }
+        { class: 'fas fa-coffee', name: 'Coffee' },
+        { class: 'fas fa-volleyball', name: 'Sports' },
+        { class: 'fas fa-gamepad', name: 'Youth/Games' },
+        { class: 'fas fa-gift', name: 'Giving' },
+        { class: 'fas fa-star', name: 'Special' },
+
+        // --- Communication & Social ---
+        { class: 'fas fa-phone', name: 'Call' },
+        { class: 'fas fa-envelope', name: 'Email' },
+        { class: 'fas fa-video', name: 'Watch Live' },
+        { class: 'fas fa-location-dot', name: 'Location' },
+        { class: 'fas fa-info-circle', name: 'Info' },
+        { class: 'fab fa-facebook', name: 'Facebook' },
+        { class: 'fab fa-youtube', name: 'YouTube' },
+        { class: 'fab fa-instagram', name: 'Instagram' },
+        { class: 'fab fa-whatsapp', name: 'WhatsApp' },
+        { class: 'fab fa-viber', name: 'Viber' }
     ];
 
     // --- DOM Elements ---
