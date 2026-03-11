@@ -100,9 +100,15 @@ document.addEventListener('DOMContentLoaded', async () => {
     // --- Data Loading Functions ---
 
     function loadGeneralInfo() {
-        document.getElementById('churchName').value = localData.churchName;
-        document.getElementById('heroTitle').value = localData.heroTitle;
-        document.getElementById('heroSubtitle').value = localData.heroSubtitle;
+        const fields = ['churchName', 'heroTitle', 'heroSubtitle'];
+        fields.forEach(id => {
+            const el = document.getElementById(id);
+            el.value = localData[id];
+            el.addEventListener('input', (e) => {
+                localData[id] = e.target.value;
+                markUnsaved();
+            });
+        });
     }
 
     function loadAnnouncements() {
