@@ -44,10 +44,10 @@ document.addEventListener('DOMContentLoaded', async () => {
         iconGrid.appendChild(div);
     });
 
-    function openIconPicker(section, idx, key) {
+    window.openIconPicker = (section, idx, key) => {
         currentIconTarget = { section, idx, key };
         iconPickerModal.classList.add('active');
-    }
+    };
 
     function selectIcon(iconClass) {
         const { section, idx, key } = currentIconTarget;
@@ -182,7 +182,13 @@ document.addEventListener('DOMContentLoaded', async () => {
           <div class="form-group"><label>Content</label><textarea class="form-control" data-idx="${index}" data-key="text">${item.text}</textarea></div>
           <div style="display: flex; gap: 10px;">
             <div class="form-group" style="flex: 1;"><label>Badge Text</label><input type="text" class="form-control" data-idx="${index}" data-key="badge" value="${item.badge}"></div>
-            <div class="form-group" style="flex: 1;"><label>Icon Class</label><input type="text" class="form-control" data-idx="${index}" data-key="icon" value="${item.icon}"></div>
+            <div class="form-group" style="flex: 1;">
+                <label>Icon</label>
+                <div style="display: flex; gap: 5px;">
+                    <input type="text" class="form-control" style="flex: 1;" data-idx="${index}" data-key="icon" value="${item.icon}">
+                    <button class="btn btn-outline btn-sm" onclick="openIconPicker('announcements', ${index}, 'icon')"><i class="fas fa-eye"></i></button>
+                </div>
+            </div>
           </div>
         </div>
         <button class="delete-btn" onclick="deleteAnnouncement(${index})"><i class="fas fa-trash"></i></button>
@@ -292,6 +298,13 @@ document.addEventListener('DOMContentLoaded', async () => {
           <div style="display: flex; gap: 10px;">
             <div class="form-group" style="flex: 1;"><label>Time Range</label><input type="text" class="form-control" data-idx="${index}" data-key="time" value="${event.time}"></div>
             <div class="form-group" style="flex: 1;"><label>Location</label><input type="text" class="form-control" data-idx="${index}" data-key="location" value="${event.location}"></div>
+          </div>
+          <div class="form-group">
+            <label>Icon (Optional)</label>
+            <div style="display: flex; gap: 5px;">
+                <input type="text" class="form-control" style="flex: 1;" data-idx="${index}" data-key="icon" value="${event.icon || 'fas fa-calendar-days'}">
+                <button class="btn btn-outline btn-sm" onclick="openIconPicker('events', ${index}, 'icon')"><i class="fas fa-eye"></i></button>
+            </div>
           </div>
         </div>
         <button class="delete-btn" onclick="deleteEvent(${index})"><i class="fas fa-trash"></i></button>
