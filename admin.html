@@ -189,6 +189,72 @@
                 padding: 25px;
             }
         }
+
+        /* Icon Picker Modal */
+        .modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 3000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: 0.3s ease;
+        }
+
+        .modal.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: var(--radius-xl);
+            width: 90%;
+            max-width: 500px;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: var(--shadow-xl);
+        }
+
+        .icon-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .icon-option {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            padding: 15px;
+            border: 1px solid var(--color-gray);
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .icon-option:hover {
+            border-color: var(--color-accent);
+            background: #fffdf8;
+            transform: translateY(-2px);
+        }
+
+        .icon-option i {
+            font-size: 1.5rem;
+            color: var(--color-primary);
+        }
+
+        .icon-option span {
+            font-size: 0.75rem;
+            color: var(--color-text-light);
+            text-align: center;
+        }
     </style>
 </head>
 
@@ -368,6 +434,21 @@
         </span>
         <button class="btn btn-outline" id="resetBtn">Reset to Current</button>
         <button class="btn btn-primary" id="saveExportBtn"><i class="fas fa-save"></i> Save & Export data.js</button>
+    </div>
+
+    <!-- ============ ICON PICKER MODAL ============ -->
+    <div class="modal" id="iconPickerModal">
+        <div class="modal-content">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                <h3 style="color: var(--color-primary);">Select an Icon</h3>
+                <button class="delete-btn" id="closeIconPicker"><i class="fas fa-times"></i></button>
+            </div>
+            <p style="font-size: 0.85rem; color: var(--color-text-muted);">Choose an icon for your announcement or
+                event.</p>
+            <div class="icon-grid" id="iconGrid">
+                <!-- Icons will be injected here -->
+            </div>
+        </div>
     </div>
 
     <script src="data.js"></script>

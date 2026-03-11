@@ -9,6 +9,58 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     // --- State ---
     let localData = JSON.parse(JSON.stringify(window.churchData || {}));
+    let currentIconTarget = { idx: null, key: null, section: null };
+
+    const commonIcons = [
+        { class: 'fas fa-bullhorn', name: 'Alert' },
+        { class: 'fas fa-church', name: 'Church' },
+        { class: 'fas fa-cross', name: 'Cross' },
+        { class: 'fas fa-bible', name: 'Bible' },
+        { class: 'fas fa-hands-praying', name: 'Prayer' },
+        { class: 'fas fa-music', name: 'Worship' },
+        { class: 'fas fa-microphone', name: 'Pastor' },
+        { class: 'fas fa-calendar-days', name: 'Event' },
+        { class: 'fas fa-users', name: 'Community' },
+        { class: 'fas fa-hand-holding-heart', name: 'Charity' },
+        { class: 'fas fa-campground', name: 'Youth' },
+        { class: 'fas fa-sun', name: 'Sunday' },
+        { class: 'fas fa-moon', name: 'Night' },
+        { class: 'fas fa-cake-candles', name: 'Birthday' },
+        { class: 'fas fa-briefcase-medical', name: 'Medical' },
+        { class: 'fas fa-heart', name: 'Love' }
+    ];
+
+    // --- DOM Elements ---
+    const iconPickerModal = document.getElementById('iconPickerModal');
+    const iconGrid = document.getElementById('iconGrid');
+    const closeIconPicker = document.getElementById('closeIconPicker');
+
+    // Populate Icon Grid
+    commonIcons.forEach(icon => {
+        const div = document.createElement('div');
+        div.className = 'icon-option';
+        div.innerHTML = `<i class="${icon.class}"></i><span>${icon.name}</span>`;
+        div.onclick = () => selectIcon(icon.class);
+        iconGrid.appendChild(div);
+    });
+
+    function openIconPicker(section, idx, key) {
+        currentIconTarget = { section, idx, key };
+        iconPickerModal.classList.add('active');
+    }
+
+    function selectIcon(iconClass) {
+        const { section, idx, key } = currentIconTarget;
+        localData[section][idx][key] = iconClass;
+
+        if (section === 'announcements') loadAnnouncements();
+        if (section === 'events') loadEvents();
+
+        markUnsaved();
+        iconPickerModal.classList.remove('active');
+    }
+
+    closeIconPicker.onclick = () => iconPickerModal.classList.remove('active');
 
     // Try to fetch live data from the database API
     try {
