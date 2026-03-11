@@ -1,0 +1,304 @@
+/* =============================================
+   CHURCH BULLETIN WEBSITE — SCRIPT.JS
+   Vanilla JS for interactivity
+   ============================================= */
+
+document.addEventListener('DOMContentLoaded', () => {
+  // Check if churchData exists
+  if (!window.churchData) {
+    console.error('Church data not found');
+    return;
+  }
+
+  const data = window.churchData;
+
+  // ---- Data Rendering Functions ----
+
+  function renderGeneralInfo() {
+    document.title = `${data.churchName} — ${data.heroSubtitle}`;
+    document.getElementById('nav-church-name').textContent = data.churchName;
+    document.getElementById('footer-church-name').textContent = data.churchName;
+    document.getElementById('copyright-name').textContent = data.churchName;
+
+    document.getElementById('hero-subtitle').textContent = data.welcomeMessage;
+    document.getElementById('hero-title').textContent = data.heroTitle;
+    document.getElementById('hero-text').textContent = data.heroSubtitle;
+
+    document.getElementById('about-story').textContent = data.aboutStory;
+    document.getElementById('mission-text').textContent = data.mission;
+    document.getElementById('vision-text').textContent = data.vision;
+
+    const tagline = document.getElementById('footer-tagline');
+    if (tagline) tagline.textContent = `${data.churchName}. Building lives, sharing hope, and serving together for God's glory.`;
+  }
+
+  function renderAnnouncements() {
+    const container = document.getElementById('announcements-container');
+    if (!container) return;
+
+    container.innerHTML = data.announcements.map(item => `
+      <div class="card announcement-card">
+        ${item.badge ? `<div class="card-badge ${item.badgeClass || ''}">${item.badge}</div>` : ''}
+        <div class="card-icon"><i class="${item.icon || 'fas fa-bullhorn'}"></i></div>
+        <h3 class="card-title">${item.title}</h3>
+        <p class="card-text">${item.text}</p>
+        <div class="card-meta">
+          <span><i class="far fa-calendar"></i> ${item.date}</span>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function renderSchedule() {
+    const container = document.getElementById('schedule-container');
+    if (!container) return;
+
+    container.innerHTML = data.schedule.map(day => `
+      <div class="schedule-card">
+        <div class="schedule-day">
+          <i class="${day.icon}"></i>
+          <h3>${day.day}</h3>
+        </div>
+        <div class="schedule-items">
+          ${day.items.map(item => `
+            <div class="schedule-item">
+              <div class="schedule-time">${item.time}</div>
+              <div class="schedule-info">
+                <h4>${item.title}</h4>
+                <p>${item.desc}</p>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function renderEvents() {
+    const container = document.getElementById('events-container');
+    if (!container) return;
+
+    container.innerHTML = data.events.map(event => `
+      <div class="event-card">
+        <div class="event-date">
+          <span class="event-month">${event.month}</span>
+          <span class="event-day-num">${event.day}</span>
+        </div>
+        <div class="event-details">
+          <h3 class="event-title">${event.title}</h3>
+          <p class="event-description">${event.desc}</p>
+          <div class="event-meta">
+            <span><i class="far fa-clock"></i> ${event.time}</span>
+            <span><i class="fas fa-location-dot"></i> ${event.location}</span>
+          </div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function renderLeaders() {
+    const container = document.getElementById('leaders-container');
+    if (!container) return;
+
+    container.innerHTML = data.leaders.map(leader => `
+      <div class="leader-card">
+        <div class="leader-avatar"><i class="${leader.icon}"></i></div>
+        <h4>${leader.name}</h4>
+        <p class="leader-role">${leader.role}</p>
+      </div>
+    `).join('');
+  }
+
+  function renderContact() {
+    const infoContainer = document.getElementById('contact-info');
+    const footerInfo = document.getElementById('footer-contact-info');
+    const mapContainer = document.getElementById('map-container');
+
+    if (infoContainer) {
+      infoContainer.innerHTML = `
+        <li class="contact-item">
+          <div class="contact-icon"><i class="fas fa-location-dot"></i></div>
+          <div><h4>Church Address</h4><p>${data.contact.address.replace(', ', '<br>')}</p></div>
+        </li>
+        <li class="contact-item">
+          <div class="contact-icon"><i class="fas fa-phone"></i></div>
+          <div><h4>Contact Number</h4><p>${data.contact.phone.replace(' / ', '<br>')}</p></div>
+        </li>
+        <li class="contact-item">
+          <div class="contact-icon"><i class="fas fa-envelope"></i></div>
+          <div><h4>Email Address</h4><p>${data.contact.email}</p></div>
+        </li>
+        <li class="contact-item">
+          <div class="contact-icon"><i class="fas fa-clock"></i></div>
+          <div><h4>Office Hours</h4><p>${data.contact.officeHours.replace(', ', '<br>')}</p></div>
+        </li>
+      `;
+    }
+
+    if (footerInfo) {
+      footerInfo.innerHTML = `
+        <h4>Get in Touch</h4>
+        <p><i class="fas fa-location-dot"></i> ${data.contact.address.split(',')[0]}</p>
+        <p><i class="fas fa-phone"></i> ${data.contact.phone.split(' / ')[0]}</p>
+        <p><i class="fas fa-envelope"></i> ${data.contact.email}</p>
+      `;
+    }
+
+    if (mapContainer) {
+      mapContainer.innerHTML = `<iframe src="${data.contact.mapUrl}" width="100%" height="100%" style="border:0; border-radius: 16px;" allowfullscreen="" loading="lazy"></iframe>`;
+    }
+  }
+
+  function renderSocials() {
+    const container = document.getElementById('footer-socials');
+    if (!container) return;
+
+    container.innerHTML = `
+      <a href="${data.socials.facebook}" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+      <a href="${data.socials.youtube}" aria-label="YouTube"><i class="fab fa-youtube"></i></a>
+      <a href="${data.socials.instagram}" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+    `;
+  }
+
+  // Run all renders
+  renderGeneralInfo();
+  renderAnnouncements();
+  renderSchedule();
+  renderEvents();
+  renderLeaders();
+  renderContact();
+  renderSocials();
+
+  // ---- UI Interaction Logic (Mobile Nav, etc.) ----
+  const navbar = document.getElementById('navbar');
+  const navToggle = document.getElementById('navToggle');
+  const navMenu = document.getElementById('navMenu');
+  const navLinks = document.querySelectorAll('.nav-link');
+  const revealElements = document.querySelectorAll('.reveal');
+
+  // ---- Mobile Navigation Toggle ----
+  navToggle.addEventListener('click', () => {
+    navToggle.classList.toggle('active');
+    navMenu.classList.toggle('open');
+    document.body.style.overflow = navMenu.classList.contains('open') ? 'hidden' : '';
+  });
+
+  // Close mobile menu on link click
+  navLinks.forEach(link => {
+    link.addEventListener('click', () => {
+      navToggle.classList.remove('active');
+      navMenu.classList.remove('open');
+      document.body.style.overflow = '';
+    });
+  });
+
+  // Close menu on outside click
+  document.addEventListener('click', (e) => {
+    if (navMenu.classList.contains('open') &&
+      !navMenu.contains(e.target) &&
+      !navToggle.contains(e.target)) {
+      navToggle.classList.remove('active');
+      navMenu.classList.remove('open');
+      document.body.style.overflow = '';
+    }
+  });
+
+  // ---- Navbar Scroll Effect ----
+  let lastScroll = 0;
+
+  window.addEventListener('scroll', () => {
+    const currentScroll = window.pageYOffset;
+
+    // Add scrolled class after 50px
+    if (currentScroll > 50) {
+      navbar.classList.add('scrolled');
+    } else {
+      navbar.classList.remove('scrolled');
+    }
+
+    lastScroll = currentScroll;
+  });
+
+  // ---- Active Nav Link on Scroll ----
+  const sections = document.querySelectorAll('section[id]');
+
+  function updateActiveNav() {
+    const scrollY = window.pageYOffset + 120;
+
+    sections.forEach(section => {
+      const sectionTop = section.offsetTop;
+      const sectionHeight = section.offsetHeight;
+      const sectionId = section.getAttribute('id');
+
+      if (scrollY >= sectionTop && scrollY < sectionTop + sectionHeight) {
+        navLinks.forEach(link => {
+          link.classList.remove('active');
+          if (link.getAttribute('href') === `#${sectionId}`) {
+            link.classList.add('active');
+          }
+        });
+      }
+    });
+  }
+
+  window.addEventListener('scroll', updateActiveNav);
+
+  // ---- Scroll Reveal Animation ----
+  const revealObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        revealObserver.unobserve(entry.target);
+      }
+    });
+  }, {
+    threshold: 0.15,
+    rootMargin: '0px 0px -40px 0px'
+  });
+
+  revealElements.forEach(el => {
+    revealObserver.observe(el);
+  });
+
+  // ---- Staggered reveal for card children ----
+  const cardGrids = document.querySelectorAll('.card-grid, .schedule-grid, .leaders-grid, .events-list');
+
+  cardGrids.forEach(grid => {
+    const gridObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          const children = entry.target.children;
+          Array.from(children).forEach((child, index) => {
+            child.style.opacity = '0';
+            child.style.transform = 'translateY(20px)';
+            child.style.transition = `opacity 0.5s ease ${index * 0.1}s, transform 0.5s ease ${index * 0.1}s`;
+
+            requestAnimationFrame(() => {
+              child.style.opacity = '1';
+              child.style.transform = 'translateY(0)';
+            });
+          });
+          gridObserver.unobserve(entry.target);
+        }
+      });
+    }, {
+      threshold: 0.1
+    });
+
+    gridObserver.observe(grid);
+  });
+
+  // ---- Smooth scroll for all anchor links ----
+  document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+    anchor.addEventListener('click', function (e) {
+      e.preventDefault();
+      const target = document.querySelector(this.getAttribute('href'));
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth' });
+      }
+    });
+  });
+
+  // ---- Trigger scroll check on load ----
+  updateActiveNav();
+});

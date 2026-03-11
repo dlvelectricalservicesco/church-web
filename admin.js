@@ -1,0 +1,337 @@
+/**
+ * CHURCH ADMIN PANEL — ADMIN.JS
+ * Logic for managing church data and exporting to data.js
+ */
+
+document.addEventListener('DOMContentLoaded', () => {
+    // --- Constants ---
+    const ADMIN_PASSWORD = 'admin123'; // Hardcoded for testing, as requested.
+
+    // --- State ---
+    let localData = JSON.parse(JSON.stringify(window.churchData || {}));
+    let isLogged = localStorage.getItem('church_admin_logged') === 'true';
+
+    // --- DOM Elements ---
+    const loginOverlay = document.getElementById('loginOverlay');
+    const loginPass = document.getElementById('loginPass');
+    const loginBtn = document.getElementById('loginBtn');
+    const loginError = document.getElementById('loginError');
+    const logoutBtn = document.getElementById('logoutBtn');
+
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    const tabContents = document.querySelectorAll('.tab-content');
+
+    const saveBtn = document.getElementById('saveExportBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const statusMsg = document.getElementById('saveStatus');
+
+    // --- Authentication ---
+    function checkAuth() {
+        if (isLogged) {
+            loginOverlay.classList.add('hidden');
+            initDashboard();
+        } else {
+            loginOverlay.classList.remove('hidden');
+        }
+    }
+
+    loginBtn.addEventListener('click', () => {
+        if (loginPass.value === ADMIN_PASSWORD) {
+            isLogged = true;
+            localStorage.setItem('church_admin_logged', 'true');
+            loginOverlay.style.opacity = '0';
+            setTimeout(() => {
+                loginOverlay.classList.add('hidden');
+                initDashboard();
+            }, 500);
+        } else {
+            loginError.classList.remove('hidden');
+            loginPass.value = '';
+            loginPass.focus();
+        }
+    });
+
+    loginPass.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') loginBtn.click();
+    });
+
+    logoutBtn.addEventListener('click', () => {
+        isLogged = false;
+        localStorage.removeItem('church_admin_logged');
+        location.reload();
+    });
+
+    // --- Tab Logic ---
+    tabBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+            const target = btn.dataset.tab;
+            tabBtns.forEach(b => b.classList.remove('active'));
+            tabContents.forEach(c => c.classList.add('hidden'));
+
+            btn.classList.add('active');
+            document.getElementById(target).classList.remove('hidden');
+        });
+    });
+
+    // --- Dashboard Initialization ---
+    function initDashboard() {
+        loadGeneralInfo();
+        loadAnnouncements();
+        loadSchedule();
+        loadEvents();
+        loadAbout();
+        loadContact();
+    }
+
+    // --- Data Loading Functions ---
+
+    function loadGeneralInfo() {
+        document.getElementById('churchName').value = localData.churchName;
+        document.getElementById('heroTitle').value = localData.heroTitle;
+        document.getElementById('heroSubtitle').value = localData.heroSubtitle;
+    }
+
+    function loadAnnouncements() {
+        const list = document.getElementById('announcementList');
+        list.innerHTML = '';
+
+        localData.announcements.forEach((item, index) => {
+            const div = document.createElement('div');
+            div.className = 'list-item';
+            div.innerHTML = `
+        <div class="list-item-content">
+          <div class="form-group"><label>Title</label><input type="text" class="form-control" data-idx="${index}" data-key="title" value="${item.title}"></div>
+          <div class="form-group"><label>Date/Status</label><input type="text" class="form-control" data-idx="${index}" data-key="date" value="${item.date}"></div>
+          <div class="form-group"><label>Content</label><textarea class="form-control" data-idx="${index}" data-key="text">${item.text}</textarea></div>
+          <div style="display: flex; gap: 10px;">
+            <div class="form-group" style="flex: 1;"><label>Badge Text</label><input type="text" class="form-control" data-idx="${index}" data-key="badge" value="${item.badge}"></div>
+            <div class="form-group" style="flex: 1;"><label>Icon Class</label><input type="text" class="form-control" data-idx="${index}" data-key="icon" value="${item.icon}"></div>
+          </div>
+        </div>
+        <button class="delete-btn" onclick="deleteAnnouncement(${index})"><i class="fas fa-trash"></i></button>
+      `;
+            list.appendChild(div);
+        });
+
+        // Add listeners
+        list.querySelectorAll('input, textarea').forEach(el => {
+            el.addEventListener('input', (e) => {
+                const { idx, key } = e.target.dataset;
+                localData.announcements[idx][key] = e.target.value;
+                markUnsaved();
+            });
+        });
+    }
+
+    window.deleteAnnouncement = (index) => {
+        if (confirm('Delete this announcement?')) {
+            localData.announcements.splice(index, 1);
+            loadAnnouncements();
+            markUnsaved();
+        }
+    };
+
+    document.getElementById('addAnnouncement').addEventListener('click', () => {
+        localData.announcements.unshift({
+            id: Date.now(),
+            title: 'New Announcement',
+            text: 'Description here...',
+            date: 'Today',
+            badge: 'New',
+            badgeClass: '',
+            icon: 'fas fa-bullhorn'
+        });
+        loadAnnouncements();
+        markUnsaved();
+    });
+
+    function loadSchedule() {
+        const list = document.getElementById('scheduleList');
+        list.innerHTML = '';
+
+        localData.schedule.forEach((day, dayIdx) => {
+            const dayDiv = document.createElement('div');
+            dayDiv.className = 'admin-card';
+            dayDiv.style.padding = '20px';
+            dayDiv.innerHTML = `
+        <h4 style="margin-bottom: 15px; color: var(--color-primary);">${day.day} Service</h4>
+        <div id="day-items-${dayIdx}">
+          ${day.items.map((item, itemIdx) => `
+            <div style="display: flex; gap: 10px; margin-bottom: 10px; align-items: flex-end;">
+              <div class="form-group" style="flex: 1; margin-bottom: 0;"><label>Time</label><input type="text" class="form-control" value="${item.time}" oninput="updateSchedule(${dayIdx}, ${itemIdx}, 'time', this.value)"></div>
+              <div class="form-group" style="flex: 2; margin-bottom: 0;"><label>Title</label><input type="text" class="form-control" value="${item.title}" oninput="updateSchedule(${dayIdx}, ${itemIdx}, 'title', this.value)"></div>
+              <button class="delete-btn" onclick="deleteScheduleItem(${dayIdx}, ${itemIdx})"><i class="fas fa-times"></i></button>
+            </div>
+          `).join('')}
+        </div>
+        <button class="btn btn-outline btn-sm" style="margin-top: 10px;" onclick="addScheduleItem(${dayIdx})"><i class="fas fa-plus"></i> Add Item</button>
+      `;
+            list.appendChild(dayDiv);
+        });
+    }
+
+    window.updateSchedule = (dayIdx, itemIdx, key, val) => {
+        localData.schedule[dayIdx].items[itemIdx][key] = val;
+        markUnsaved();
+    };
+
+    window.deleteScheduleItem = (dayIdx, itemIdx) => {
+        localData.schedule[dayIdx].items.splice(itemIdx, 1);
+        loadSchedule();
+        markUnsaved();
+    };
+
+    window.addScheduleItem = (dayIdx) => {
+        localData.schedule[dayIdx].items.push({ time: '0:00 AM', title: 'New Service', desc: '' });
+        loadSchedule();
+        markUnsaved();
+    };
+
+    function loadEvents() {
+        const list = document.getElementById('eventsList');
+        list.innerHTML = '';
+
+        localData.events.forEach((event, index) => {
+            const div = document.createElement('div');
+            div.className = 'list-item';
+            div.innerHTML = `
+        <div class="list-item-content">
+          <div style="display: flex; gap: 10px;">
+            <div class="form-group" style="flex: 1;"><label>Month (3 Letters)</label><input type="text" class="form-control" data-idx="${index}" data-key="month" value="${event.month}"></div>
+            <div class="form-group" style="flex: 1;"><label>Day Num</label><input type="text" class="form-control" data-idx="${index}" data-key="day" value="${event.day}"></div>
+          </div>
+          <div class="form-group"><label>Event Title</label><input type="text" class="form-control" data-idx="${index}" data-key="title" value="${event.title}"></div>
+          <div class="form-group"><label>Description</label><textarea class="form-control" data-idx="${index}" data-key="desc">${event.desc}</textarea></div>
+          <div style="display: flex; gap: 10px;">
+            <div class="form-group" style="flex: 1;"><label>Time Range</label><input type="text" class="form-control" data-idx="${index}" data-key="time" value="${event.time}"></div>
+            <div class="form-group" style="flex: 1;"><label>Location</label><input type="text" class="form-control" data-idx="${index}" data-key="location" value="${event.location}"></div>
+          </div>
+        </div>
+        <button class="delete-btn" onclick="deleteEvent(${index})"><i class="fas fa-trash"></i></button>
+      `;
+            list.appendChild(div);
+        });
+
+        list.querySelectorAll('input, textarea').forEach(el => {
+            el.addEventListener('input', (e) => {
+                const { idx, key } = e.target.dataset;
+                localData.events[idx][key] = e.target.value;
+                markUnsaved();
+            });
+        });
+    }
+
+    window.deleteEvent = (index) => {
+        if (confirm('Delete this event?')) {
+            localData.events.splice(index, 1);
+            loadEvents();
+            markUnsaved();
+        }
+    };
+
+    document.getElementById('addEvent').addEventListener('click', () => {
+        localData.events.unshift({
+            id: Date.now(),
+            month: 'MAR',
+            day: '01',
+            title: 'New Event',
+            desc: 'Details...',
+            time: '10:00 AM',
+            location: 'Church'
+        });
+        loadEvents();
+        markUnsaved();
+    });
+
+    function loadAbout() {
+        document.getElementById('aboutStory').value = localData.aboutStory;
+        document.getElementById('mission').value = localData.mission;
+        document.getElementById('vision').value = localData.vision;
+
+        ['aboutStory', 'mission', 'vision'].forEach(id => {
+            document.getElementById(id).addEventListener('input', (e) => {
+                localData[id] = e.target.value;
+                markUnsaved();
+            });
+        });
+    }
+
+    function loadContact() {
+        document.getElementById('contactAddress').value = localData.contact.address;
+        document.getElementById('contactPhone').value = localData.contact.phone;
+        document.getElementById('contactEmail').value = localData.contact.email;
+        document.getElementById('contactHours').value = localData.contact.officeHours;
+
+        document.getElementById('fbLink').value = localData.socials.facebook;
+        document.getElementById('ytLink').value = localData.socials.youtube;
+        document.getElementById('igLink').value = localData.socials.instagram;
+
+        // Listeners for contact
+        ['contactAddress', 'contactPhone', 'contactEmail', 'contactHours'].forEach(id => {
+            document.getElementById(id).addEventListener('input', (e) => {
+                const key = id === 'contactHours' ? 'officeHours' : id.replace('contact', '').toLowerCase();
+                localData.contact[key] = e.target.value;
+                markUnsaved();
+            });
+        });
+
+        // Listeners for socials
+        ['fbLink', 'ytLink', 'igLink'].forEach(id => {
+            document.getElementById(id).addEventListener('input', (e) => {
+                const keyMap = { fbLink: 'facebook', ytLink: 'youtube', igLink: 'instagram' };
+                localData.socials[keyMap[id]] = e.target.value;
+                markUnsaved();
+            });
+        });
+    }
+
+    // --- Utility Functions ---
+
+    function markUnsaved() {
+        statusMsg.innerHTML = '<i class="fas fa-exclamation-circle" style="color: var(--color-accent-dark);"></i> You have unsaved changes.';
+        saveBtn.classList.remove('btn-outline');
+        saveBtn.classList.add('btn-primary');
+    }
+
+    resetBtn.addEventListener('click', () => {
+        if (confirm('Discard all changes and revert to current data.js?')) {
+            localData = JSON.parse(JSON.stringify(window.churchData));
+            initDashboard();
+            statusMsg.innerHTML = '<i class="fas fa-check-circle" style="color: #2e7d32;"></i> Data reset to current file.';
+        }
+    });
+
+    // --- EXPORT LOGIC ---
+    saveBtn.addEventListener('click', () => {
+        // Generate JS content
+        const content = `/**
+ * CHURCH WEBSITE DATA SOURCE
+ * Generated by Admin Panel on ${new Date().toLocaleString()}
+ */
+
+const churchData = ${JSON.stringify(localData, null, 2)};
+
+// Make it available globally
+if (typeof window !== 'undefined') {
+  window.churchData = churchData;
+}
+`;
+
+        // Trigger download
+        const blob = new Blob([content], { type: 'text/javascript' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'data.js';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+
+        statusMsg.innerHTML = '<i class="fas fa-download"></i> File Generated! Please replace the old data.js with this new one.';
+        saveBtn.classList.add('btn-outline');
+        saveBtn.classList.remove('btn-primary');
+    });
+
+    checkAuth();
+});

@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin Dashboard — Grace Community Church</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet" />
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+    <link rel="stylesheet" href="style.css" />
+    <style>
+        /* Admin-specific styles */
+        body {
+            background: var(--color-light);
+            padding-top: 80px;
+        }
+
+        .admin-container {
+            max-width: 1000px;
+            margin: 40px auto;
+            padding: 0 24px;
+        }
+
+        .admin-card {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: 40px;
+            box-shadow: var(--shadow-md);
+            margin-bottom: 30px;
+            border: 1px solid var(--color-gray);
+        }
+
+        .admin-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .admin-title {
+            font-size: 1.8rem;
+            color: var(--color-primary);
+            font-weight: 700;
+        }
+
+        .login-overlay {
+            position: fixed;
+            inset: 0;
+            background: var(--color-primary);
+            z-index: 2000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.5s ease;
+        }
+
+        .login-card {
+            background: white;
+            padding: 40px;
+            border-radius: var(--radius-xl);
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+            box-shadow: var(--shadow-xl);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            font-size: 0.9rem;
+            margin-bottom: 8px;
+            color: var(--color-primary);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px 16px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--color-gray);
+            font-family: inherit;
+            font-size: 0.95rem;
+            transition: var(--transition);
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--color-accent);
+            box-shadow: 0 0 0 3px rgba(212, 168, 67, 0.1);
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            overflow-x: auto;
+            padding-bottom: 5px;
+        }
+
+        .tab-btn {
+            padding: 10px 20px;
+            border-radius: 50px;
+            border: none;
+            background: white;
+            color: var(--color-text-light);
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            white-space: nowrap;
+            border: 1px solid var(--color-gray);
+        }
+
+        .tab-btn.active {
+            background: var(--color-primary);
+            color: white;
+            border-color: var(--color-primary);
+        }
+
+        .list-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+            padding: 20px;
+            border: 1px solid var(--color-gray);
+            border-radius: var(--radius-md);
+            margin-bottom: 15px;
+            position: relative;
+            transition: var(--transition);
+        }
+
+        .list-item:hover {
+            border-color: var(--color-accent);
+            background: #fffdf8;
+        }
+
+        .list-item-content {
+            flex-grow: 1;
+        }
+
+        .delete-btn {
+            color: #e53935;
+            background: #ffebee;
+            border: none;
+            padding: 8px;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .delete-btn:hover {
+            background: #e53935;
+            color: white;
+        }
+
+        .save-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: white;
+            padding: 20px;
+            box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.05);
+            display: flex;
+            justify-content: flex-end;
+            gap: 15px;
+            z-index: 100;
+            border-top: 1px solid var(--color-gray);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        @media (max-width: 640px) {
+            .admin-card {
+                padding: 25px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- ============ LOGIN DIALOG ============ -->
+    <div class="login-overlay" id="loginOverlay">
+        <div class="login-card">
+            <div class="section-icon" style="margin-bottom: 20px;"><i class="fas fa-lock"></i></div>
+            <h2 style="margin-bottom: 10px;">Admin Login</h2>
+            <p style="color: var(--color-text-light); font-size: 0.9rem; margin-bottom: 25px;">Please enter the
+                maintenance password</p>
+            <div class="form-group">
+                <input type="password" id="loginPass" class="form-control" placeholder="Maintenance Password" />
+            </div>
+            <button class="btn btn-primary" style="width: 100%;" id="loginBtn">Unlock Dashboard</button>
+            <p id="loginError" style="color: #e53935; font-size: 0.85rem; margin-top: 15px;" class="hidden">Incorrect
+                password. Try again.</p>
+        </div>
+    </div>
+
+    <!-- ============ NAVBAR (Compact) ============ -->
+    <nav class="navbar scrolled">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <i class="fas fa-cog"></i>
+                <span>Church Admin Panel</span>
+            </div>
+            <a href="index.html" class="nav-link" target="_blank"><i class="fas fa-external-link-alt"
+                    style="margin-right: 8px;"></i>View Site</a>
+        </div>
+    </nav>
+
+    <!-- ============ MAIN CONTENT ============ -->
+    <div class="admin-container">
+        <div class="admin-header">
+            <h1 class="admin-title">Site Content Management</h1>
+            <button class="btn btn-outline" style="color: var(--color-primary); border-color: var(--color-primary);"
+                id="logoutBtn">Logout</button>
+        </div>
+
+        <!-- TABS -->
+        <div class="tabs">
+            <button class="tab-btn active" data-tab="general">General Info</button>
+            <button class="tab-btn" data-tab="announcements">Announcements</button>
+            <button class="tab-btn" data-tab="schedule">Service Schedule</button>
+            <button class="tab-btn" data-tab="events">Upcoming Events</button>
+            <button class="tab-btn" data-tab="about">About & Mission</button>
+            <button class="tab-btn" data-tab="contact">Contact & Socials</button>
+        </div>
+
+        <!-- GENERAL INFO TAB -->
+        <div id="general" class="tab-content">
+            <div class="admin-card">
+                <h3>Hero Section Content</h3>
+                <p style="color: var(--color-text-muted); font-size: 0.85rem; margin-bottom: 25px;">Main text displayed
+                    on the homepage hero banner.</p>
+                <div class="form-group">
+                    <label>Church Name</label>
+                    <input type="text" id="churchName" class="form-control" />
+                </div>
+                <div class="form-group">
+                    <label>Hero Title</label>
+                    <input type="text" id="heroTitle" class="form-control" />
+                </div>
+                <div class="form-group">
+                    <label>Hero Tagline / Subtitle</label>
+                    <textarea id="heroSubtitle" class="form-control" rows="2"></textarea>
+                </div>
+            </div>
+        </div>
+
+        <!-- ANNOUNCEMENTS TAB -->
+        <div id="announcements" class="tab-content hidden">
+            <div class="admin-card">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                    <h3>Manage Announcements</h3>
+                    <button class="btn btn-primary btn-sm" id="addAnnouncement"><i class="fas fa-plus"></i> Add
+                        New</button>
+                </div>
+                <div id="announcementList">
+                    <!-- Items injected here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- SCHEDULE TAB -->
+        <div id="schedule" class="tab-content hidden">
+            <div class="admin-card">
+                <h3>Worship Service Schedule</h3>
+                <p style="color: var(--color-text-muted); font-size: 0.85rem; margin-bottom: 25px;">Define services for
+                    each day of the week.</p>
+                <div id="scheduleList">
+                    <!-- Days and their items injected here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- EVENTS TAB -->
+        <div id="events" class="tab-content hidden">
+            <div class="admin-card">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                    <h3>Upcoming Events</h3>
+                    <button class="btn btn-primary btn-sm" id="addEvent"><i class="fas fa-plus"></i> Add Event</button>
+                </div>
+                <div id="eventsList">
+                    <!-- Event items injected here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- ABOUT TAB -->
+        <div id="about" class="tab-content hidden">
+            <div class="admin-card">
+                <h3>Church Story & Mission</h3>
+                <div class="form-group">
+                    <label>Our Story (Paragraph)</label>
+                    <textarea id="aboutStory" class="form-control" rows="6"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Our Mission</label>
+                    <textarea id="mission" class="form-control" rows="3"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Our Vision</label>
+                    <textarea id="vision" class="form-control" rows="3"></textarea>
+                </div>
+            </div>
+        </div>
+
+        <!-- CONTACT TAB -->
+        <div id="contact" class="tab-content hidden">
+            <div class="admin-card">
+                <h3>Contact Details</h3>
+                <div class="form-group">
+                    <label>Address</label>
+                    <input type="text" id="contactAddress" class="form-control" />
+                </div>
+                <div class="form-group">
+                    <label>Phone Number(s)</label>
+                    <input type="text" id="contactPhone" class="form-control" />
+                </div>
+                <div class="form-group">
+                    <label>Email Address</label>
+                    <input type="email" id="contactEmail" class="form-control" />
+                </div>
+                <div class="form-group">
+                    <label>Office Hours</label>
+                    <input type="text" id="contactHours" class="form-control" />
+                </div>
+            </div>
+            <div class="admin-card">
+                <h3>Social Media Links</h3>
+                <div class="form-group">
+                    <label><i class="fab fa-facebook-f" style="width: 20px;"></i> Facebook URL</label>
+                    <input type="text" id="fbLink" class="form-control" />
+                </div>
+                <div class="form-group">
+                    <label><i class="fab fa-youtube" style="width: 20px;"></i> YouTube URL</label>
+                    <input type="text" id="ytLink" class="form-control" />
+                </div>
+                <div class="form-group">
+                    <label><i class="fab fa-instagram" style="width: 20px;"></i> Instagram URL</label>
+                    <input type="text" id="igLink" class="form-control" />
+                </div>
+            </div>
+        </div>
+
+        <div style="height: 100px;"></div> <!-- Spacer for save bar -->
+    </div>
+
+    <!-- ============ SAVE BAR ============ -->
+    <div class="save-bar">
+        <span id="saveStatus"
+            style="color: var(--color-text-light); font-size: 0.9rem; margin-right: auto; align-self: center; font-weight: 500;">
+            <i class="fas fa-info-circle"></i> Unsaved changes will be lost.
+        </span>
+        <button class="btn btn-outline" id="resetBtn">Reset to Current</button>
+        <button class="btn btn-primary" id="saveExportBtn"><i class="fas fa-save"></i> Save & Export data.js</button>
+    </div>
+
+    <script src="data.js"></script>
+    <script src="admin.js"></script>
+</body>
+
+</html>

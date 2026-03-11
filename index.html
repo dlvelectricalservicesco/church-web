@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Grace Community Church — A Place of Faith, Worship & Community</title>
+  <meta name="description"
+    content="Welcome to Grace Community Church. Join us for worship services, community events, and fellowship. View our announcements, schedules, and more." />
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:wght@400;500;600;700&display=swap"
+    rel="stylesheet" />
+
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+  <!-- ============ NAVIGATION ============ -->
+  <nav class="navbar" id="navbar">
+    <div class="nav-container">
+      <a href="#home" class="nav-logo">
+        <i class="fas fa-church"></i>
+        <span id="nav-church-name">Grace Community Church</span>
+      </a>
+      <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation">
+        <span class="hamburger"></span>
+      </button>
+      <ul class="nav-menu" id="navMenu">
+        <li><a href="#home" class="nav-link active">Home</a></li>
+        <li><a href="#about" class="nav-link">About</a></li>
+        <li><a href="#announcements" class="nav-link">Announcements</a></li>
+        <li><a href="#events" class="nav-link">Events</a></li>
+        <li><a href="#schedule" class="nav-link">Services</a></li>
+        <li><a href="#contact" class="nav-link">Contact</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- ============ HERO SECTION ============ -->
+  <section class="hero" id="home">
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+      <p class="hero-subtitle" id="hero-subtitle">Welcome to</p>
+      <h1 class="hero-title" id="hero-title">Grace Community Church</h1>
+      <p class="hero-text" id="hero-text">A Place of Faith, Worship, and Community</p>
+      <div class="hero-buttons">
+        <a href="#announcements" class="btn btn-primary">View Announcements</a>
+        <a href="#about" class="btn btn-outline">Learn More</a>
+      </div>
+    </div>
+    <div class="hero-scroll-indicator">
+      <i class="fas fa-chevron-down"></i>
+    </div>
+  </section>
+
+  <!-- ============ ANNOUNCEMENTS ============ -->
+  <section class="section section-gray" id="announcements">
+    <div class="container">
+      <div class="section-header reveal">
+        <span class="section-icon"><i class="fas fa-bullhorn"></i></span>
+        <h2 class="section-title">Church Announcements</h2>
+        <p class="section-subtitle">Stay updated with the latest news and announcements from our church community</p>
+      </div>
+
+      <div class="card-grid reveal" id="announcements-container">
+        <!-- Announcements will be injected here -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SERVICE SCHEDULE ============ -->
+  <section class="section" id="schedule">
+    <div class="container">
+      <div class="section-header reveal">
+        <span class="section-icon"><i class="fas fa-church"></i></span>
+        <h2 class="section-title">Worship Service Schedule</h2>
+        <p class="section-subtitle">Join us for worship and experience the presence of God in our services</p>
+      </div>
+
+      <div class="schedule-grid reveal" id="schedule-container">
+        <!-- Schedule will be injected here -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ EVENTS ============ -->
+  <section class="section section-gray" id="events">
+    <div class="container">
+      <div class="section-header reveal">
+        <span class="section-icon"><i class="fas fa-calendar-days"></i></span>
+        <h2 class="section-title">Upcoming Events</h2>
+        <p class="section-subtitle">Don't miss these exciting events at our church</p>
+      </div>
+
+      <div class="events-list reveal" id="events-container">
+        <!-- Events will be injected here -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ABOUT ============ -->
+  <section class="section" id="about">
+    <div class="container">
+      <div class="section-header reveal">
+        <span class="section-icon"><i class="fas fa-cross"></i></span>
+        <h2 class="section-title">About Our Church</h2>
+        <p class="section-subtitle">Get to know our community of faith, our story, and our mission</p>
+      </div>
+
+      <!-- History -->
+      <div class="about-block reveal">
+        <div class="about-icon"><i class="fas fa-book-open"></i></div>
+        <div class="about-content">
+          <h3>Our Story</h3>
+          <p id="about-story">Grace Community Church was founded in 1985...</p>
+        </div>
+      </div>
+
+      <!-- Mission & Vision -->
+      <div class="mv-grid reveal">
+        <div class="mv-card">
+          <div class="mv-icon"><i class="fas fa-bullseye"></i></div>
+          <h3>Our Mission</h3>
+          <p id="mission-text">To share the love of Jesus Christ...</p>
+        </div>
+        <div class="mv-card">
+          <div class="mv-icon"><i class="fas fa-eye"></i></div>
+          <h3>Our Vision</h3>
+          <p id="vision-text">To be a church that reaches every generation...</p>
+        </div>
+      </div>
+
+      <!-- Church Leaders -->
+      <div class="leaders-section reveal">
+        <h3 class="leaders-title">Church Leaders</h3>
+        <div class="leaders-grid" id="leaders-container">
+          <!-- Leaders will be injected here -->
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CONTACT ============ -->
+  <section class="section section-gray" id="contact">
+    <div class="container">
+      <div class="section-header reveal">
+        <span class="section-icon"><i class="fas fa-envelope"></i></span>
+        <h2 class="section-title">Contact Us</h2>
+        <p class="section-subtitle">We'd love to hear from you. Reach out or visit us anytime!</p>
+      </div>
+
+      <div class="contact-grid reveal">
+        <ul class="contact-info" id="contact-info">
+          <!-- Contact info will be injected here -->
+        </ul>
+        <div class="contact-map" id="map-container">
+          <!-- Map iframe will be injected here -->
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ FOOTER ============ -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <div class="footer-logo">
+            <i class="fas fa-church"></i>
+            <span id="footer-church-name">Grace Community Church</span>
+          </div>
+          <p id="footer-tagline">A Place of Faith, Worship, and Community. Building lives, sharing hope, and serving
+            together for God's glory.</p>
+          <div class="footer-socials" id="footer-socials">
+            <!-- Socials injected here -->
+          </div>
+        </div>
+        <div class="footer-links">
+          <h4>Quick Links</h4>
+          <ul>
+            <li><a href="#home">Home</a></li>
+            <li><a href="#about">About Us</a></li>
+            <li><a href="#announcements">Announcements</a></li>
+            <li><a href="#schedule">Service Schedule</a></li>
+            <li><a href="#events">Events</a></li>
+            <li><a href="#contact">Contact</a></li>
+          </ul>
+        </div>
+        <div class="footer-contact" id="footer-contact-info">
+          <!-- Footer contact info injected here -->
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>&copy; 2026 <span id="copyright-name">Grace Community Church</span>. All rights reserved.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="data.js"></script>
+  <script src="script.js"></script>
+</body>
+
+</html>
