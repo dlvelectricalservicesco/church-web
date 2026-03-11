@@ -115,6 +115,11 @@ document.addEventListener('DOMContentLoaded', async () => {
         const list = document.getElementById('announcementList');
         list.innerHTML = '';
 
+        if (!Array.isArray(localData.announcements)) {
+            console.warn('Announcements data is missing or not an array');
+            localData.announcements = [];
+        }
+
         localData.announcements.forEach((item, index) => {
             const div = document.createElement('div');
             div.className = 'list-item';
@@ -169,6 +174,11 @@ document.addEventListener('DOMContentLoaded', async () => {
         const list = document.getElementById('scheduleList');
         list.innerHTML = '';
 
+        if (!Array.isArray(localData.schedule)) {
+            console.warn('Schedule data is missing or not an array');
+            localData.schedule = [];
+        }
+
         localData.schedule.forEach((day, dayIdx) => {
             const dayDiv = document.createElement('div');
             dayDiv.className = 'admin-card';
@@ -176,7 +186,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             dayDiv.innerHTML = `
         <h4 style="margin-bottom: 15px; color: var(--color-primary);">${day.day} Service</h4>
         <div id="day-items-${dayIdx}">
-          ${day.items.map((item, itemIdx) => `
+          ${(day.items || []).map((item, itemIdx) => `
             <div style="display: flex; gap: 10px; margin-bottom: 10px; align-items: flex-end;">
               <div class="form-group" style="flex: 1; margin-bottom: 0;"><label>Time</label><input type="text" class="form-control" value="${item.time}" oninput="updateSchedule(${dayIdx}, ${itemIdx}, 'time', this.value)"></div>
               <div class="form-group" style="flex: 2; margin-bottom: 0;"><label>Title</label><input type="text" class="form-control" value="${item.title}" oninput="updateSchedule(${dayIdx}, ${itemIdx}, 'title', this.value)"></div>
@@ -210,6 +220,11 @@ document.addEventListener('DOMContentLoaded', async () => {
     function loadEvents() {
         const list = document.getElementById('eventsList');
         list.innerHTML = '';
+
+        if (!Array.isArray(localData.events)) {
+            console.warn('Events data is missing or not an array');
+            localData.events = [];
+        }
 
         localData.events.forEach((event, index) => {
             const div = document.createElement('div');
