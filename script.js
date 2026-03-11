@@ -3,14 +3,27 @@
    Vanilla JS for interactivity
    ============================================= */
 
-document.addEventListener('DOMContentLoaded', () => {
-  // Check if churchData exists
-  if (!window.churchData) {
-    console.error('Church data not found');
-    return;
+document.addEventListener('DOMContentLoaded', async () => {
+  let data = window.churchData;
+
+  // Try to fetch live data from the database API
+  try {
+    const response = await fetch('/api/get-data');
+    if (response.ok) {
+      const dbData = await response.json();
+      data = dbData;
+      console.log('Loaded data from database');
+    } else {
+      console.warn('Database data not found, using static fallback');
+    }
+  } catch (error) {
+    console.error('Error fetching from database:', error);
   }
 
-  const data = window.churchData;
+  if (!data) {
+    console.error('No church data available');
+    return;
+  }
 
   // ---- Data Rendering Functions ----
 
