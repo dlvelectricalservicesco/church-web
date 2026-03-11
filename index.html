@@ -22,7 +22,12 @@
   <link rel="icon" type="image/png" href="favicon.png" />
 </head>
 
-<body>
+<body class="is-loading">
+  <!-- ============ LOADING OVERLAY ============ -->
+  <div id="loading-overlay">
+    <div class="loader-spinner"></div>
+    <div class="loader-text">LOADING...</div>
+  </div>
   <!-- ============ NAVIGATION ============ -->
   <nav class="navbar" id="navbar">
     <div class="nav-container">
@@ -48,9 +53,9 @@
   <section class="hero" id="home">
     <div class="hero-overlay"></div>
     <div class="hero-content">
-      <p class="hero-subtitle" id="hero-subtitle">Welcome to</p>
-      <h1 class="hero-title" id="hero-title">Grace Community Church</h1>
-      <p class="hero-text" id="hero-text">A Place of Faith, Worship, and Community</p>
+      <p class="hero-subtitle" id="hero-subtitle"></p>
+      <h1 class="hero-title" id="hero-title"></h1>
+      <p class="hero-text" id="hero-text"></p>
       <div class="hero-buttons">
         <a href="#announcements" class="btn btn-primary">View Announcements</a>
         <a href="#about" class="btn btn-outline">Learn More</a>
@@ -204,7 +209,6 @@
     </div>
   </footer>
 
-  <script src="data.js"></script>
   <script src="script.js"></script>
 </body>
 

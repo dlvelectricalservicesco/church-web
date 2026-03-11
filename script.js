@@ -4,7 +4,25 @@
    ============================================= */
 
 document.addEventListener('DOMContentLoaded', async () => {
-  let data = window.churchData;
+  // Default fallback data (formerly in data.js)
+  const fallbackData = {
+    churchName: "Grace Community Church",
+    welcomeMessage: "Welcome to",
+    heroTitle: "Grace Community Church",
+    heroSubtitle: "A Place of Faith, Worship, and Community",
+    aboutStory: "Grace Community Church was founded in 1985...",
+    mission: "To share the love of Jesus Christ...",
+    vision: "To be a church that reaches every generation...",
+    announcements: [],
+    schedule: [],
+    events: [],
+    leaders: [],
+    contact: { address: "", phone: "", email: "", officeHours: "", mapUrl: "" },
+    socials: { facebook: "#", youtube: "#", instagram: "#" }
+  };
+
+  let data = fallbackData;
+  const loadingOverlay = document.getElementById('loading-overlay');
 
   // Try to fetch live data from the database API
   try {
@@ -13,16 +31,9 @@ document.addEventListener('DOMContentLoaded', async () => {
       const dbData = await response.json();
       data = dbData;
       console.log('Loaded data from database');
-    } else {
-      console.warn('Database data not found, using static fallback');
     }
   } catch (error) {
     console.error('Error fetching from database:', error);
-  }
-
-  if (!data) {
-    console.error('No church data available');
-    return;
   }
 
   // ---- Data Rendering Functions ----
@@ -181,6 +192,14 @@ document.addEventListener('DOMContentLoaded', async () => {
   renderLeaders();
   renderContact();
   renderSocials();
+
+  // ---- Remove Loading State ----
+  if (loadingOverlay) {
+    loadingOverlay.classList.add('hidden');
+    setTimeout(() => {
+      document.body.classList.remove('is-loading');
+    }, 500);
+  }
 
   // ---- UI Interaction Logic (Mobile Nav, etc.) ----
   const navbar = document.getElementById('navbar');
