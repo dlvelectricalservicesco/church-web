@@ -404,6 +404,8 @@ document.addEventListener('DOMContentLoaded', async () => {
                 ? `<img src="${item.icon}" alt="" style="width: 24px; height: 24px; object-fit: cover; border-radius: 4px; margin-right: 8px;">` 
                 : `<i class="${item.icon || 'fas fa-bullhorn'}" style="margin-right: 8px;"></i>`;
 
+            const div = document.createElement('div');
+            div.className = 'list-item';
             div.innerHTML = `
         <div class="list-item-content">
           <div class="form-group"><label>Title</label><input type="text" class="form-control" data-idx="${index}" data-key="title" value="${item.title}"></div>
