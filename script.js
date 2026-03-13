@@ -74,9 +74,16 @@ document.addEventListener('DOMContentLoaded', async () => {
     const container = document.getElementById('announcements-container');
     if (!container) return;
 
-    // Sort announcements by date (latest first) if date is available
+    // Latest First: Sort by parsing the date string or fallback
     const sortedAnnouncements = [...data.announcements].sort((a, b) => {
-        return new Date(b.date) - new Date(a.date);
+        const dateA = new Date(a.date);
+        const dateB = new Date(b.date);
+        
+        // Handle invalid dates (fallback)
+        if (isNaN(dateA)) return 1;
+        if (isNaN(dateB)) return -1;
+        
+        return dateB - dateA;
     });
 
     container.innerHTML = sortedAnnouncements.map((item, index) => `
@@ -91,6 +98,9 @@ document.addEventListener('DOMContentLoaded', async () => {
         <div class="card-read-more">Click to read more <i class="fas fa-arrow-right"></i></div>
       </div>
     `).join('');
+
+    // Save sorted data globally for opening the drawer correctly
+    data._sortedAnnouncements = sortedAnnouncements;
 
     // Initialize slider after rendering
     initAnnouncementSlider();
@@ -108,7 +118,16 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     const cards = track.querySelectorAll('.announcement-card');
     const totalCards = cards.length;
-    if (totalCards === 0) return;
+    
+    // Hide buttons if 3 or less items
+    if (totalCards <= 3) {
+      prevBtn.style.display = 'none';
+      nextBtn.style.display = 'none';
+      return;
+    } else {
+      prevBtn.style.display = 'flex';
+      nextBtn.style.display = 'flex';
+    }
 
     const updateSlider = () => {
       const cardWidth = cards[0].offsetWidth + 30; // 30 is the gap
@@ -119,22 +138,25 @@ document.addEventListener('DOMContentLoaded', async () => {
     };
 
     nextBtn.onclick = () => {
-      sliderIndex = (sliderIndex + 1) % totalCards;
+      sliderIndex = (sliderIndex + 1);
+      if (sliderIndex > totalCards - 3) sliderIndex = 0; // Reset to start
       updateSlider();
       resetSliderInterval();
     };
 
     prevBtn.onclick = () => {
-      sliderIndex = (sliderIndex - 1 + totalCards) % totalCards;
+      sliderIndex = (sliderIndex - 1);
+      if (sliderIndex < 0) sliderIndex = Math.max(0, totalCards - 3); // Go to end
       updateSlider();
       resetSliderInterval();
     };
 
-    // Auto-slide if more than 3
+    // Auto-slide logic
     function startSliderInterval() {
       if (totalCards > 3) {
         sliderInterval = setInterval(() => {
-          sliderIndex = (sliderIndex + 1) % totalCards;
+          sliderIndex = (sliderIndex + 1);
+          if (sliderIndex > totalCards - 3) sliderIndex = 0;
           updateSlider();
         }, 5000);
       }
