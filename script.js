@@ -168,6 +168,16 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 
     startSliderInterval();
+    
+    // Support for snap-scrolling: reset index if user scrolls manually
+    track.addEventListener('scroll', () => {
+        const cardWidth = cards[0].offsetWidth + 30;
+        const newIndex = Math.round(track.scrollLeft / cardWidth);
+        if (newIndex !== sliderIndex) {
+            sliderIndex = newIndex;
+            resetSliderInterval();
+        }
+    }, { passive: true });
   }
 
   // --- Announcement Drawer Logic ---
@@ -235,22 +245,40 @@ document.addEventListener('DOMContentLoaded', async () => {
     const container = document.getElementById('events-container');
     if (!container) return;
 
-    container.innerHTML = data.events.map(event => `
-      <div class="event-card">
-        <div class="event-date">
-          <span class="event-month">${event.month}</span>
-          <span class="event-day-num">${event.day}</span>
-        </div>
-        <div class="event-details">
-          <h3 class="event-title">${event.title}</h3>
-          <p class="event-description">${event.desc}</p>
-          <div class="event-meta">
-            <span><i class="far fa-clock"></i> ${event.time}</span>
-            <span><i class="fas fa-location-dot"></i> ${event.location}</span>
-          </div>
-        </div>
-      </div>
     `).join('');
+
+    // Initialize auto-scroll for events
+    initEventsAutoScroll();
+  }
+
+  // --- Events Auto-Scroll Logic ---
+  let eventsInterval;
+  function initEventsAutoScroll() {
+    const list = document.getElementById('events-container');
+    if (!list) return;
+
+    const cards = list.querySelectorAll('.event-card');
+    const totalEvents = cards.length;
+    
+    if (totalEvents <= 3) return;
+
+    let eventIndex = 0;
+    const scrollStep = () => {
+        if (list.matches(':hover')) return; // Pause on hover
+        
+        eventIndex++;
+        const cardHeight = cards[0].offsetHeight + 20; // 20 is gap
+        
+        if (eventIndex > totalEvents - 3) {
+            eventIndex = 0;
+            list.scrollTo({ top: 0, behavior: 'smooth' });
+        } else {
+            list.scrollTo({ top: eventIndex * cardHeight, behavior: 'smooth' });
+        }
+    };
+
+    clearInterval(eventsInterval);
+    eventsInterval = setInterval(scrollStep, 6000);
   }
 
   function renderLeaders() {

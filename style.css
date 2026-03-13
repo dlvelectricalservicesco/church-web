@@ -461,10 +461,11 @@ img {
   overflow-x: hidden;
   gap: 30px;
   scroll-behavior: smooth;
-  padding: 20px 5px;
-  grid-template-columns: none !important;
-  -ms-overflow-style: none;
-  scrollbar-width: none;
+  scroll-snap-type: x mandatory;
+}
+
+.announcement-card {
+  scroll-snap-align: center;
 }
 
 .slider-track::-webkit-scrollbar {
@@ -737,7 +738,7 @@ img {
 }
 
 .events-list::-webkit-scrollbar-thumb {
-  background: var(--color-gray);
+  background: transparent;
   border-radius: 10px;
   transition: background 0.3s ease;
 }
