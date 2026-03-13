@@ -82,11 +82,25 @@
         <p class="section-subtitle">Stay updated with the latest news and announcements from our church community</p>
       </div>
 
-      <div class="card-grid reveal" id="announcements-container">
-        <!-- Announcements will be injected here -->
+      <div class="carousel-wrapper reveal">
+        <button class="slider-nav prev" id="sliderPrev" aria-label="Previous"><i class="fas fa-chevron-left"></i></button>
+        <div class="card-grid slider-track" id="announcements-container">
+          <!-- Announcements will be injected here -->
+        </div>
+        <button class="slider-nav next" id="sliderNext" aria-label="Next"><i class="fas fa-chevron-right"></i></button>
       </div>
     </div>
   </section>
+
+  <!-- ============ ANNOUNCEMENT DRAWER ============ -->
+  <div class="drawer-overlay" id="drawerOverlay">
+    <div class="drawer" id="announcementDrawer">
+      <button class="drawer-close" id="drawerClose"><i class="fas fa-times"></i></button>
+      <div class="drawer-content" id="drawerContent">
+        <!-- Content injected here -->
+      </div>
+    </div>
+  </div>
 
   <!-- ============ SERVICE SCHEDULE ============ -->
   <section class="section" id="schedule">

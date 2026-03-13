@@ -231,6 +231,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
 
     // --- Tab Logic ---
+    const currentTabTitle = document.getElementById('currentTabTitle');
+    const sidebar = document.getElementById('sidebar');
+    const sidebarToggle = document.getElementById('sidebarToggle');
+
     tabBtns.forEach(btn => {
         btn.addEventListener('click', () => {
             const target = btn.dataset.tab;
@@ -239,8 +243,24 @@ document.addEventListener('DOMContentLoaded', async () => {
 
             btn.classList.add('active');
             document.getElementById(target).classList.remove('hidden');
+            
+            // Update title
+            if (currentTabTitle) {
+                currentTabTitle.textContent = btn.innerText.trim();
+            }
+
+            // Close sidebar on mobile
+            if (window.innerWidth <= 992) {
+                sidebar.classList.remove('open');
+            }
         });
     });
+
+    if (sidebarToggle) {
+        sidebarToggle.addEventListener('click', () => {
+            sidebar.classList.toggle('open');
+        });
+    }
 
     // --- Dashboard Initialization ---
     function initDashboard() {
