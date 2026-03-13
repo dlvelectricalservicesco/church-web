@@ -287,6 +287,49 @@ document.addEventListener('DOMContentLoaded', async () => {
         });
     }
 
+    // --- Helper for Date/Time Formatting ---
+    function formatPickerDate(dateStr) {
+        if (!dateStr || dateStr === 'Today') return new Date().toISOString().split('T')[0];
+        try {
+            const d = new Date(dateStr);
+            if (isNaN(d.getTime())) return new Date().toISOString().split('T')[0];
+            return d.toISOString().split('T')[0];
+        } catch(e) { return new Date().toISOString().split('T')[0]; }
+    }
+
+    function formatPickerMonthDay(dateStr) {
+        // Converts "YYYY-MM-DD" or similar to "MMM DD" (e.g., "MAR 22")
+        const months = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+        const d = new Date(dateStr);
+        return `${months[d.getMonth()]} ${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function parseTimeRange(timeStr) {
+        // Splits "9:00 AM - 10:00 AM" into ["09:00", "10:00"] (24h format for picker)
+        if (!timeStr || !timeStr.includes('-')) return ['09:00', '10:00'];
+        const parts = timeStr.split('-').map(p => p.trim());
+        const convertTo24 = (t) => {
+            const [time, modifier] = t.split(' ');
+            let [hours, minutes] = time.split(':');
+            if (hours === '12') hours = '00';
+            if (modifier === 'PM') hours = parseInt(hours, 10) + 12;
+            return `${String(hours).padStart(2, '0')}:${minutes}`;
+        };
+        try { return [convertTo24(parts[0]), convertTo24(parts[1])]; }
+        catch(e) { return ['09:00', '10:00']; }
+    }
+
+    function formatTime12h(time24) {
+        let [hours, minutes] = time24.split(':');
+        let modifier = 'AM';
+        if (hours >= 12) {
+            modifier = 'PM';
+            if (hours > 12) hours -= 12;
+        }
+        if (hours == 0) hours = 12;
+        return `${hours}:${minutes} ${modifier}`;
+    }
+
     function loadAnnouncements() {
         const list = document.getElementById('announcementList');
         list.innerHTML = '';
@@ -297,20 +340,23 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
 
         localData.announcements.forEach((item, index) => {
+            const pickerDate = formatPickerDate(item.date);
             const div = document.createElement('div');
             div.className = 'list-item';
             div.innerHTML = `
         <div class="list-item-content">
           <div class="form-group"><label>Title</label><input type="text" class="form-control" data-idx="${index}" data-key="title" value="${item.title}"></div>
-          <div class="form-group"><label>Date/Status</label><input type="text" class="form-control" data-idx="${index}" data-key="date" value="${item.date}"></div>
+          <div class="form-group"><label>Date</label><input type="date" class="form-control" data-idx="${index}" data-key="date" value="${pickerDate}"></div>
           <div class="form-group"><label>Content</label><textarea class="form-control" data-idx="${index}" data-key="text">${item.text}</textarea></div>
           <div style="display: flex; gap: 10px;">
             <div class="form-group" style="flex: 1;"><label>Badge Text</label><input type="text" class="form-control" data-idx="${index}" data-key="badge" value="${item.badge}"></div>
             <div class="form-group" style="flex: 1;">
-                <label>Icon</label>
+                <label>Choose Icon</label>
                 <div style="display: flex; gap: 5px;">
-                    <input type="text" class="form-control" data-idx="${index}" data-key="icon" value="${item.icon}">
-                    <button class="btn btn-outline btn-sm admin-visibility" onclick="openIconPicker('announcements', ${index}, 'icon')"><i class="fas fa-eye"></i></button>
+                    <button class="btn btn-outline btn-sm admin-visibility" onclick="openIconPicker('announcements', ${index}, 'icon')" style="flex:1; justify-content: center; gap: 10px;">
+                        <i class="${item.icon || 'fas fa-bullhorn'}"></i> Choose Icon
+                    </button>
+                    <input type="hidden" data-idx="${index}" data-key="icon" value="${item.icon}">
                 </div>
             </div>
           </div>
@@ -319,6 +365,22 @@ document.addEventListener('DOMContentLoaded', async () => {
       `;
             list.appendChild(div);
         });
+
+        // Add listeners
+        list.querySelectorAll('input, textarea').forEach(el => {
+            el.addEventListener('input', (e) => {
+                const { idx, key } = e.target.dataset;
+                let val = e.target.value;
+                if (key === 'date') {
+                    // Convert "YYYY-MM-DD" to readable string for preview/data
+                    const d = new Date(val);
+                    val = d.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+                }
+                localData.announcements[idx][key] = val;
+                markUnsaved();
+            });
+        });
+    }
 
         // Add listeners
         list.querySelectorAll('input, textarea').forEach(el => {
@@ -373,18 +435,42 @@ document.addEventListener('DOMContentLoaded', async () => {
             <button class="delete-btn" onclick="deleteScheduleDay(${dayIdx})"><i class="fas fa-trash"></i></button>
         </div>
         <div id="day-items-${dayIdx}">
-          ${(day.items || []).map((item, itemIdx) => `
+          ${(day.items || []).map((item, itemIdx) => {
+            const [start, end] = parseTimeRange(item.time);
+            return `
             <div style="display: flex; gap: 10px; margin-bottom: 10px; align-items: flex-end;">
-              <div class="form-group" style="flex: 1; margin-bottom: 0;"><label>Time</label><input type="text" class="form-control" value="${item.time}" oninput="updateSchedule(${dayIdx}, ${itemIdx}, 'time', this.value)"></div>
-              <div class="form-group" style="flex: 2; margin-bottom: 0;"><label>Title</label><input type="text" class="form-control" value="${item.title}" oninput="updateSchedule(${dayIdx}, ${itemIdx}, 'title', this.value)"></div>
+              <div class="form-group" style="flex: 1.5; margin-bottom: 0;">
+                <label>Time Range</label>
+                <div style="display: flex; gap: 5px; align-items: center;">
+                  <input type="time" class="form-control" value="${start}" onchange="updateScheduleTime(${dayIdx}, ${itemIdx}, 'start', this.value)">
+                  <span style="font-size: 0.8rem; font-weight: 700; color: var(--color-text-muted);">TO</span>
+                  <input type="time" class="form-control" value="${end}" onchange="updateScheduleTime(${dayIdx}, ${itemIdx}, 'end', this.value)">
+                </div>
+              </div>
+              <div class="form-group" style="flex: 2; margin-bottom: 0;">
+                <label>Service Title</label>
+                <input type="text" class="form-control" value="${item.title}" oninput="updateSchedule(${dayIdx}, ${itemIdx}, 'title', this.value)">
+              </div>
               <button class="delete-btn" onclick="deleteScheduleItem(${dayIdx}, ${itemIdx})"><i class="fas fa-times"></i></button>
             </div>
-          `).join('')}
+          `}).join('')}
         </div>
-        <button class="btn btn-outline btn-sm admin-visibility" style="margin-top: 10px;" onclick="addScheduleItem(${dayIdx})"><i class="fas fa-plus"></i> Add Item</button>
+        <button class="btn btn-outline btn-sm admin-visibility" style="margin-top: 10px;" onclick="addScheduleItem(${dayIdx})"><i class="fas fa-plus"></i> Add Service Item</button>
       `;
             list.appendChild(dayDiv);
         });
+    }
+
+    window.updateScheduleTime = (dayIdx, itemIdx, type, val) => {
+        const item = localData.schedule[dayIdx].items[itemIdx];
+        const [start, end] = parseTimeRange(item.time);
+        
+        const newStart = type === 'start' ? val : start;
+        const newEnd = type === 'end' ? val : end;
+        
+        item.time = `${formatTime12h(newStart)} - ${formatTime12h(newEnd)}`;
+        markUnsaved();
+    };
     }
 
     window.updateScheduleDay = (dayIdx, val) => {
@@ -437,25 +523,32 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
 
         localData.events.forEach((event, index) => {
+            const pickerDate = formatPickerDate(`${event.month} ${event.day}, ${new Date().getFullYear()}`);
             const div = document.createElement('div');
             div.className = 'list-item';
             div.innerHTML = `
         <div class="list-item-content">
-          <div style="display: flex; gap: 10px;">
-            <div class="form-group" style="flex: 1;"><label>Month (3 Letters)</label><input type="text" class="form-control" data-idx="${index}" data-key="month" value="${event.month}"></div>
-            <div class="form-group" style="flex: 1;"><label>Day Num</label><input type="text" class="form-control" data-idx="${index}" data-key="day" value="${event.day}"></div>
-          </div>
+          <div class="form-group"><label>Event Date</label><input type="date" class="form-control" data-idx="${index}" data-key="fullDate" value="${pickerDate}"></div>
           <div class="form-group"><label>Event Title</label><input type="text" class="form-control" data-idx="${index}" data-key="title" value="${event.title}"></div>
           <div class="form-group"><label>Description</label><textarea class="form-control" data-idx="${index}" data-key="desc">${event.desc}</textarea></div>
           <div style="display: flex; gap: 10px;">
-            <div class="form-group" style="flex: 1;"><label>Time Range</label><input type="text" class="form-control" data-idx="${index}" data-key="time" value="${event.time}"></div>
+            <div class="form-group" style="flex: 1.5; margin-bottom: 0;">
+                <label>Time Range</label>
+                <div style="display: flex; gap: 5px; align-items: center;">
+                  <input type="time" class="form-control" value="${parseTimeRange(event.time)[0]}" onchange="updateEventTime(${index}, 'start', this.value)">
+                  <span style="font-size: 0.8rem; font-weight: 700; color: var(--color-text-muted);">TO</span>
+                  <input type="time" class="form-control" value="${parseTimeRange(event.time)[1]}" onchange="updateEventTime(${index}, 'end', this.value)">
+                </div>
+            </div>
             <div class="form-group" style="flex: 1;"><label>Location</label><input type="text" class="form-control" data-idx="${index}" data-key="location" value="${event.location}"></div>
           </div>
-          <div class="form-group">
-            <label>Icon (Optional)</label>
+          <div class="form-group" style="margin-top: 15px;">
+            <label>Link Icon Picker</label>
             <div style="display: flex; gap: 5px;">
-                <input type="text" class="form-control" style="flex: 1;" data-idx="${index}" data-key="icon" value="${event.icon || 'fas fa-calendar-days'}">
-                <button class="btn btn-outline btn-sm admin-visibility" onclick="openIconPicker('events', ${index}, 'icon')"><i class="fas fa-eye"></i></button>
+                <button class="btn btn-outline btn-sm admin-visibility" onclick="openIconPicker('events', ${index}, 'icon')" style="flex:1; justify-content: center; gap: 10px;">
+                    <i class="${event.icon || 'fas fa-calendar-days'}"></i> Choose Icon
+                </button>
+                <input type="hidden" data-idx="${index}" data-key="icon" value="${event.icon || 'fas fa-calendar-days'}">
             </div>
           </div>
         </div>
@@ -467,11 +560,29 @@ document.addEventListener('DOMContentLoaded', async () => {
         list.querySelectorAll('input, textarea').forEach(el => {
             el.addEventListener('input', (e) => {
                 const { idx, key } = e.target.dataset;
-                localData.events[idx][key] = e.target.value;
+                let val = e.target.value;
+                if (key === 'fullDate') {
+                    const months = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+                    const d = new Date(val);
+                    localData.events[idx].month = months[d.getMonth()];
+                    localData.events[idx].day = String(d.getDate()).padStart(2, '0');
+                    markUnsaved();
+                    return;
+                }
+                localData.events[idx][key] = val;
                 markUnsaved();
             });
         });
     }
+
+    window.updateEventTime = (idx, type, val) => {
+        const event = localData.events[idx];
+        const [start, end] = parseTimeRange(event.time);
+        const newStart = type === 'start' ? val : start;
+        const newEnd = type === 'end' ? val : end;
+        event.time = `${formatTime12h(newStart)} - ${formatTime12h(newEnd)}`;
+        markUnsaved();
+    };
 
     window.deleteEvent = (index) => {
         if (confirm('Delete this event?')) {
