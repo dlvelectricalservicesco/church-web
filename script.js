@@ -86,18 +86,25 @@ document.addEventListener('DOMContentLoaded', async () => {
         return dateB - dateA;
     });
 
-    container.innerHTML = sortedAnnouncements.map((item, index) => `
-      <div class="card announcement-card" onclick="openAnnouncementDrawer(${index})">
-        ${item.badge ? `<div class="card-badge ${item.badgeClass || ''}">${item.badge}</div>` : ''}
-        <div class="card-icon"><i class="${item.icon || 'fas fa-bullhorn'}"></i></div>
-        <h3 class="card-title">${item.title}</h3>
-        <p class="card-text">${item.text}</p>
-        <div class="card-meta">
-          <span><i class="far fa-calendar"></i> ${item.date}</span>
-        </div>
-        <div class="card-read-more">Click to read more <i class="fas fa-arrow-right"></i></div>
-      </div>
-    `).join('');
+    container.innerHTML = sortedAnnouncements.map((item, index) => {
+        const isImage = item.icon && (/\.(png|jpg|jpeg|webp|gif|svg)$/i.test(item.icon) || item.icon.startsWith('data:image/'));
+        const iconHtml = isImage 
+            ? `<img src="${item.icon}" alt="" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">` 
+            : `<i class="${item.icon || 'fas fa-bullhorn'}"></i>`;
+
+        return `
+          <div class="card announcement-card" onclick="openAnnouncementDrawer(${index})">
+            ${item.badge ? `<div class="card-badge ${item.badgeClass || ''}">${item.badge}</div>` : ''}
+            <div class="card-icon">${iconHtml}</div>
+            <h3 class="card-title">${item.title}</h3>
+            <p class="card-text">${item.text}</p>
+            <div class="card-meta">
+              <span><i class="far fa-calendar"></i> ${item.date}</span>
+            </div>
+            <div class="card-read-more">Click to read more <i class="fas fa-arrow-right"></i></div>
+          </div>
+        `;
+    }).join('');
 
     // Save sorted data globally for opening the drawer correctly
     data._sortedAnnouncements = sortedAnnouncements;
@@ -189,9 +196,19 @@ document.addEventListener('DOMContentLoaded', async () => {
     const overlay = document.getElementById('drawerOverlay');
     const content = document.getElementById('drawerContent');
     
+    const isImage = item.icon && (/\.(png|jpg|jpeg|webp|gif|svg)$/i.test(item.icon) || item.icon.startsWith('data:image/'));
+    const iconHtml = isImage 
+        ? `<div class="card-icon" style="margin-bottom: 20px; width: 60px; height: 60px;"><img src="${item.icon}" alt="" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;"></div>` 
+        : `<div class="card-icon" style="margin-bottom: 20px; width: 60px; height: 60px; font-size: 2rem;"><i class="${item.icon || 'fas fa-bullhorn'}"></i></div>`;
+
     content.innerHTML = `
-        <div class="card-badge ${item.badgeClass || ''}" style="display: inline-block; margin-bottom: 15px;">${item.badge || 'Announcement'}</div>
-        <h2 style="font-size: 2rem; margin-bottom: 10px; color: var(--color-primary-dark);">${item.title}</h2>
+        <div style="display: flex; align-items: center; gap: 20px; margin-bottom: 10px;">
+            ${iconHtml}
+            <div>
+                <div class="card-badge ${item.badgeClass || ''}" style="margin-bottom: 5px;">${item.badge || 'Announcement'}</div>
+                <h2 style="font-size: 2rem; color: var(--color-primary-dark); line-height: 1.2;">${item.title}</h2>
+            </div>
+        </div>
         <p style="color: var(--color-text-light); margin-bottom: 25px;"><i class="far fa-calendar" style="margin-right: 8px;"></i> ${item.date}</p>
         <div class="drawer-details" style="font-size: 1.1rem; line-height: 1.8; color: var(--color-text); white-space: pre-line;">
             ${item.text}
@@ -245,22 +262,32 @@ document.addEventListener('DOMContentLoaded', async () => {
     const container = document.getElementById('events-container');
     if (!container) return;
 
-    container.innerHTML = data.events.map(event => `
-      <div class="event-card">
-        <div class="event-date">
-          <span class="event-month">${event.month}</span>
-          <span class="event-day-num">${event.day}</span>
-        </div>
-        <div class="event-details" style="flex: 1;">
-          <h3 class="event-title">${event.title}</h3>
-          <p class="event-description">${event.desc}</p>
-          <div class="event-meta">
-            <span><i class="far fa-clock"></i> ${event.time}</span>
-            <span><i class="fas fa-location-dot"></i> ${event.location}</span>
+    container.innerHTML = data.events.map(event => {
+        const isImage = event.icon && (/\.(png|jpg|jpeg|webp|gif|svg)$/i.test(event.icon) || event.icon.startsWith('data:image/'));
+        const iconHtml = isImage 
+            ? `<div class="event-icon" style="width: 40px; height: 40px; margin-right: 15px;"><img src="${event.icon}" alt="" style="width: 100%; height: 100%; object-fit: cover; border-radius: 8px;"></div>` 
+            : `<div class="event-icon" style="width: 40px; height: 40px; margin-right: 15px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; color: var(--color-accent);"><i class="${event.icon || 'fas fa-calendar-days'}"></i></div>`;
+
+        return `
+          <div class="event-card">
+            <div class="event-date">
+              <span class="event-month">${event.month}</span>
+              <span class="event-day-num">${event.day}</span>
+            </div>
+            <div class="event-details" style="flex: 1;">
+              <div style="display: flex; align-items: center;">
+                ${iconHtml}
+                <h3 class="event-title">${event.title}</h3>
+              </div>
+              <p class="event-description">${event.desc}</p>
+              <div class="event-meta">
+                <span><i class="far fa-clock"></i> ${event.time}</span>
+                <span><i class="fas fa-location-dot"></i> ${event.location}</span>
+              </div>
+            </div>
           </div>
-        </div>
-      </div>
-    `).join('');
+        `;
+    }).join('');
 
     // Initialize auto-scroll for events
     initEventsAutoScroll();

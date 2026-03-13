@@ -140,6 +140,64 @@ document.addEventListener('DOMContentLoaded', async () => {
         console.log('Admin using local data fallback');
     }
 
+    // --- Toast System ---
+    window.showToast = (message, type = 'info') => {
+        const container = document.getElementById('toast-container');
+        const toast = document.createElement('div');
+        toast.className = `toast ${type}`;
+        
+        const icons = {
+            success: 'fa-check-circle',
+            error: 'fa-times-circle',
+            info: 'fa-info-circle'
+        };
+        
+        toast.innerHTML = `<i class="fas ${icons[type] || icons.info}"></i> <span>${message}</span>`;
+        container.appendChild(toast);
+        
+        setTimeout(() => {
+            toast.classList.add('fade-out');
+            setTimeout(() => toast.remove(), 300);
+        }, 3000);
+    };
+
+    window.saveSection = async (sectionName) => {
+        const statusMsg = document.getElementById('saveStatus');
+        statusMsg.innerHTML = `<i class="fas fa-spinner fa-spin"></i> Saving ${sectionName}...`;
+        
+        try {
+            const token = localStorage.getItem('church_admin_token') || sessionStorage.getItem('church_admin_token');
+            const response = await fetch('/api/update-data', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': token
+                },
+                body: JSON.stringify({ data: localData }),
+            });
+
+            if (response.ok) {
+                window.churchData = JSON.parse(JSON.stringify(localData));
+                statusMsg.innerHTML = '';
+                showToast(`${sectionName.charAt(0).toUpperCase() + sectionName.slice(1)} saved successfully!`, 'success');
+            } else {
+                throw new Error('Failed to save');
+            }
+        } catch (error) {
+            console.error('Save error:', error);
+            statusMsg.innerHTML = '';
+            showToast(`Error saving ${sectionName}. Check connection.`, 'error');
+        }
+    };
+
+    window.resetSection = (sectionName) => {
+        if (confirm(`Discard changes in ${sectionName}?`)) {
+            localData = JSON.parse(JSON.stringify(window.churchData));
+            initDashboard();
+            showToast(`${sectionName.charAt(0).toUpperCase() + sectionName.slice(1)} reset to current data.`, 'info');
+        }
+    };
+
     const loginOverlay = document.getElementById('loginOverlay');
     const loginPass = document.getElementById('loginPass');
     const loginBtn = document.getElementById('loginBtn');
@@ -341,8 +399,11 @@ document.addEventListener('DOMContentLoaded', async () => {
 
         localData.announcements.forEach((item, index) => {
             const pickerDate = formatPickerDate(item.date);
-            const div = document.createElement('div');
-            div.className = 'list-item';
+            const isImage = item.icon && (/\.(png|jpg|jpeg|webp|gif|svg)$/i.test(item.icon) || item.icon.startsWith('data:image/'));
+            const previewHtml = isImage 
+                ? `<img src="${item.icon}" alt="" style="width: 24px; height: 24px; object-fit: cover; border-radius: 4px; margin-right: 8px;">` 
+                : `<i class="${item.icon || 'fas fa-bullhorn'}" style="margin-right: 8px;"></i>`;
+
             div.innerHTML = `
         <div class="list-item-content">
           <div class="form-group"><label>Title</label><input type="text" class="form-control" data-idx="${index}" data-key="title" value="${item.title}"></div>
@@ -351,12 +412,15 @@ document.addEventListener('DOMContentLoaded', async () => {
           <div style="display: flex; gap: 10px;">
             <div class="form-group" style="flex: 1;"><label>Badge Text</label><input type="text" class="form-control" data-idx="${index}" data-key="badge" value="${item.badge}"></div>
             <div class="form-group" style="flex: 1;">
-                <label>Choose Icon</label>
+                <label>Icon / Image</label>
                 <div style="display: flex; gap: 5px;">
-                    <button class="btn btn-outline btn-sm admin-visibility" onclick="openIconPicker('announcements', ${index}, 'icon')" style="flex:1; justify-content: center; gap: 10px;">
-                        <i class="${item.icon || 'fas fa-bullhorn'}"></i> Choose Icon
+                    <button class="btn btn-outline btn-sm admin-visibility" onclick="openIconPicker('announcements', ${index}, 'icon')" title="Choose Icon">
+                        ${previewHtml}
                     </button>
-                    <input type="hidden" data-idx="${index}" data-key="icon" value="${item.icon}">
+                    <button class="btn btn-outline btn-sm admin-visibility" onclick="triggerFileUpload('announcement-icon-${index}')" title="Upload Image">
+                        <i class="fas fa-upload"></i>
+                    </button>
+                    <input type="text" id="announcement-icon-${index}" class="form-control" data-idx="${index}" data-key="icon" value="${item.icon}" style="font-size: 0.75rem;">
                 </div>
             </div>
           </div>
@@ -370,6 +434,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         list.querySelectorAll('input, textarea').forEach(el => {
             el.addEventListener('input', (e) => {
                 const { idx, key } = e.target.dataset;
+                if (!idx || !key) return;
                 let val = e.target.value;
                 if (key === 'date' && val) {
                     const d = new Date(val);
@@ -379,6 +444,9 @@ document.addEventListener('DOMContentLoaded', async () => {
                 }
                 localData.announcements[idx][key] = val;
                 markUnsaved();
+                
+                // Re-render for icon/image preview update
+                if (key === 'icon') loadAnnouncements();
             });
         });
     }
@@ -531,12 +599,20 @@ document.addEventListener('DOMContentLoaded', async () => {
             <div class="form-group" style="flex: 1;"><label>Location</label><input type="text" class="form-control" data-idx="${index}" data-key="location" value="${event.location}"></div>
           </div>
           <div class="form-group" style="margin-top: 15px;">
-            <label>Choose Icon</label>
+            <label>Icon / Image</label>
             <div style="display: flex; gap: 5px;">
-                <button class="btn btn-outline btn-sm admin-visibility" onclick="openIconPicker('events', ${index}, 'icon')" style="flex:1; justify-content: center; gap: 10px;">
-                    <i class="${event.icon || 'fas fa-calendar-days'}"></i> Choose Icon
+                <button class="btn btn-outline btn-sm admin-visibility" onclick="openIconPicker('events', ${index}, 'icon')" title="Choose Icon">
+                    ${(() => {
+                        const isImage = event.icon && (/\.(png|jpg|jpeg|webp|gif|svg)$/i.test(event.icon) || event.icon.startsWith('data:image/'));
+                        return isImage 
+                            ? `<img src="${event.icon}" alt="" style="width: 24px; height: 24px; object-fit: cover; border-radius: 4px; margin-right: 8px;">` 
+                            : `<i class="${event.icon || 'fas fa-calendar-days'}" style="margin-right: 8px;"></i>`;
+                    })()} 
                 </button>
-                <input type="hidden" data-idx="${index}" data-key="icon" value="${event.icon || 'fas fa-calendar-days'}">
+                <button class="btn btn-outline btn-sm admin-visibility" onclick="triggerFileUpload('event-icon-${index}')" title="Upload Image">
+                    <i class="fas fa-upload"></i>
+                </button>
+                <input type="text" id="event-icon-${index}" class="form-control" data-idx="${index}" data-key="icon" value="${event.icon || 'fas fa-calendar-days'}" style="font-size: 0.75rem;">
             </div>
           </div>
         </div>
@@ -548,6 +624,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         list.querySelectorAll('input, textarea').forEach(el => {
             el.addEventListener('input', (e) => {
                 const { idx, key } = e.target.dataset;
+                if (!idx || !key) return;
                 let val = e.target.value;
                 if (key === 'fullDate') {
                     const months = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
@@ -561,6 +638,9 @@ document.addEventListener('DOMContentLoaded', async () => {
                 }
                 localData.events[idx][key] = val;
                 markUnsaved();
+
+                // Re-render for icon/image preview update
+                if (key === 'icon') loadEvents();
             });
         });
     }
@@ -655,6 +735,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     window.updateLeader = (idx, key, val) => {
         localData.leaders[idx][key] = val;
         markUnsaved();
+        if (key === 'icon') loadLeaders();
     };
 
     window.deleteLeader = (idx) => {
@@ -666,7 +747,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     };
 
     document.getElementById('addLeader').addEventListener('click', () => {
-        localData.leaders.push({ name: 'New Leader', role: 'Role here', icon: 'fas fa-user', image: '' });
+        localData.leaders.push({ name: 'New Leader', role: 'Role here', icon: 'fas fa-user' });
         loadLeaders();
         markUnsaved();
     });
@@ -703,50 +784,11 @@ document.addEventListener('DOMContentLoaded', async () => {
     // --- Utility Functions ---
 
     function markUnsaved() {
-        statusMsg.innerHTML = '<i class="fas fa-exclamation-circle" style="color: var(--color-accent-dark);"></i> You have unsaved changes.';
-        saveBtn.classList.remove('btn-outline');
-        saveBtn.classList.add('btn-primary');
+        const statusMsg = document.getElementById('saveStatus');
+        if (statusMsg) {
+            statusMsg.innerHTML = '<i class="fas fa-exclamation-circle" style="color: var(--color-accent-dark);"></i> Unsaved changes';
+        }
     }
-
-    resetBtn.addEventListener('click', () => {
-        if (confirm('Discard all changes and revert to current data.js?')) {
-            localData = JSON.parse(JSON.stringify(window.churchData));
-            initDashboard();
-            statusMsg.innerHTML = '<i class="fas fa-check-circle" style="color: #2e7d32;"></i> Data reset to current file.';
-        }
-    });
-
-    // --- SAVE TO DATABASE ---
-    saveBtn.addEventListener('click', async () => {
-        statusMsg.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving changes...';
-        saveBtn.disabled = true;
-
-        try {
-            const token = localStorage.getItem('church_admin_token') || sessionStorage.getItem('church_admin_token');
-            const response = await fetch('/api/update-data', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Authorization': token
-                },
-                body: JSON.stringify({ data: localData }),
-            });
-
-            if (response.ok) {
-                statusMsg.innerHTML = '<i class="fas fa-check-circle" style="color: #2e7d32;"></i> Changes saved successfully to database!';
-                saveBtn.classList.add('btn-outline');
-                saveBtn.classList.remove('btn-primary');
-                window.churchData = JSON.parse(JSON.stringify(localData));
-            } else {
-                throw new Error('Failed to save to database');
-            }
-        } catch (error) {
-            console.error('Save error:', error);
-            statusMsg.innerHTML = '<i class="fas fa-times-circle" style="color: var(--color-error);"></i> Error saving to database. Are you sure Postgres is enabled?';
-        } finally {
-            saveBtn.disabled = false;
-        }
-    });
 
     checkAuth();
 });

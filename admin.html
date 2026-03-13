@@ -184,223 +184,57 @@
             display: none !important;
         }
 
-        /* Visibility Fixes for Action Buttons */
-        .admin-visibility {
-            background: #eef2f7 !important;
-            border-color: #d1d9e6 !important;
-            color: var(--color-primary-dark) !important;
-            opacity: 1 !important;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
-        }
-
-        .admin-visibility:hover {
-            background: var(--color-accent) !important;
-            border-color: var(--color-accent) !important;
-            color: var(--color-primary-dark) !important;
-        }
-
-        .admin-visibility i {
-            font-size: 0.9rem;
-        }
-
-        @media (max-width: 640px) {
-            .admin-card {
-                padding: 25px;
-            }
-        }
-
-        /* Icon Picker Modal */
-        .modal {
+        /* Toast Notifications */
+        .toast-container {
             position: fixed;
-            inset: 0;
-            background: rgba(0, 0, 0, 0.5);
-            z-index: 3000;
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
             display: flex;
-            align-items: center;
-            justify-content: center;
-            opacity: 0;
-            visibility: hidden;
-            transition: 0.3s ease;
+            flex-direction: column;
+            gap: 10px;
         }
 
-        .modal.active {
-            opacity: 1;
-            visibility: visible;
-        }
-
-        .modal-content {
+        .toast {
+            min-width: 250px;
             background: white;
-            padding: 30px;
-            border-radius: var(--radius-xl);
-            width: 90%;
-            max-width: 500px;
-            max-height: 80vh;
-            overflow-y: auto;
-            box-shadow: var(--shadow-xl);
-        }
-
-        .icon-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
-            gap: 15px;
-            margin-top: 20px;
-        }
-
-        .icon-option {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 8px;
-            padding: 15px;
-            border: 1px solid var(--color-gray);
-            border-radius: var(--radius-md);
-            cursor: pointer;
-            transition: var(--transition);
-        }
-
-        .icon-option:hover {
-            border-color: var(--color-accent);
-            background: #fffdf8;
-            transform: translateY(-2px);
-        }
-
-        .icon-option i {
-            font-size: 1.5rem;
-            color: var(--color-primary);
-        }
-
-        .icon-option span {
-            font-size: 0.75rem;
-            color: var(--color-text-light);
-            text-align: center;
-        }
-
-        /* Sidebar Redesign */
-        :root {
-            --sidebar-width: 280px;
-        }
-
-        body {
-            background-color: #f0f2f5;
-            display: flex;
-            min-height: 100vh;
-            overflow-x: hidden;
-        }
-
-        .sidebar {
-            width: var(--sidebar-width);
-            background: var(--color-primary-dark);
-            color: white;
-            height: 100vh;
-            position: fixed;
-            left: 0;
-            top: 0;
-            display: flex;
-            flex-direction: column;
-            padding: 30px 0;
-            z-index: 1000;
-            transition: transform 0.3s ease;
-        }
-
-        .sidebar-header {
-            padding: 0 25px 20px;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-            margin-bottom: 15px;
-        }
-
-        .sidebar-logo {
+            color: var(--color-primary-dark);
+            padding: 16px 20px;
+            border-radius: var(--radius-lg);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
             display: flex;
             align-items: center;
             gap: 12px;
-            font-size: 1.25rem;
-            font-weight: 700;
-            color: var(--color-accent);
+            font-weight: 600;
+            font-size: 0.9rem;
+            animation: slideIn 0.3s ease-out forwards;
+            border-left: 5px solid var(--color-accent);
         }
 
-        .sidebar-menu {
-            flex: 1;
-            padding: 10px;
+        .toast.success { border-left-color: #2e7d32; }
+        .toast.error { border-left-color: #e53935; }
+        .toast.info { border-left-color: var(--color-accent); }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
         }
 
-        .tab-btn {
-            width: 100%;
+        .toast.fade-out {
+            animation: fadeOut 0.3s ease-in forwards;
+        }
+
+        @keyframes fadeOut {
+            to { transform: translateX(100%); opacity: 0; }
+        }
+
+        .section-footer {
             display: flex;
-            align-items: center;
+            justify-content: flex-end;
             gap: 15px;
-            padding: 14px 20px;
-            border: none;
-            background: transparent;
-            color: rgba(255, 255, 255, 0.7);
-            border-radius: 12px;
-            font-size: 0.95rem;
-            font-weight: 500;
-            cursor: pointer;
-            transition: all 0.2s ease;
-            text-align: left;
-            margin-bottom: 5px;
-        }
-
-        .tab-btn i {
-            width: 20px;
-            font-size: 1.1rem;
-        }
-
-        .tab-btn:hover {
-            background: rgba(255, 255, 255, 0.05);
-            color: white;
-        }
-
-        .tab-btn.active {
-            background: var(--color-accent);
-            color: var(--color-primary-dark);
-            box-shadow: 0 4px 15px rgba(212, 168, 67, 0.2);
-        }
-
-        .sidebar-footer {
-            padding: 20px;
-            border-top: 1px solid rgba(255, 255, 255, 0.1);
-        }
-
-        .main-content {
-            flex: 1;
-            margin-left: var(--sidebar-width);
-            padding: 25px 40px;
-            max-width: calc(100% - var(--sidebar-width));
-        }
-
-        .top-bar {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 20px;
-            background: white;
-            padding: 12px 30px;
-            border-radius: var(--radius-lg);
-            box-shadow: var(--shadow-sm);
-        }
-
-        .mobile-toggle {
-            display: none;
-            font-size: 1.5rem;
-            color: var(--color-primary-dark);
-            cursor: pointer;
-        }
-
-        @media (max-width: 992px) {
-            .sidebar {
-                transform: translateX(-100%);
-            }
-            .sidebar.open {
-                transform: translateX(0);
-            }
-            .main-content {
-                margin-left: 0;
-                max-width: 100%;
-                padding: 20px;
-            }
-            .mobile-toggle {
-                display: block;
-            }
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid var(--color-gray);
         }
     </style>
 </head>
@@ -460,9 +294,7 @@
             </div>
             <h2 id="currentTabTitle">General Settings</h2>
             <div style="display: flex; gap: 15px; align-items: center;">
-                <span id="saveStatus" style="font-size: 0.9rem; font-weight: 500;"></span>
-                <button id="resetBtn" class="btn btn-outline btn-sm">Reset</button>
-                <button id="saveExportBtn" class="btn btn-outline btn-sm">Save Changes</button>
+                <span id="saveStatus" style="font-size: 0.85rem; font-weight: 600; color: var(--color-text-muted);"></span>
             </div>
         </div>
 
@@ -491,6 +323,10 @@
                         <button class="btn btn-outline btn-sm admin-visibility" onclick="triggerFileUpload('heroImage')"><i class="fas fa-upload"></i></button>
                     </div>
                 </div>
+                <div class="section-footer">
+                    <button class="btn btn-outline btn-sm" onclick="resetSection('general')">Reset</button>
+                    <button class="btn btn-primary btn-sm" onclick="saveSection('general')">Save General Settings</button>
+                </div>
             </div>
         </div>
 
@@ -505,6 +341,10 @@
                 <div id="announcementList">
                     <!-- Items injected here -->
                 </div>
+                <div class="section-footer">
+                    <button class="btn btn-outline btn-sm" onclick="resetSection('announcements')">Reset</button>
+                    <button class="btn btn-primary btn-sm" onclick="saveSection('announcements')">Save Announcements</button>
+                </div>
             </div>
         </div>
 
@@ -518,6 +358,10 @@
                     <!-- Days and their items injected here -->
                 </div>
                 <button class="btn btn-primary btn-sm" style="margin-top: 20px;" onclick="addScheduleDay()"><i class="fas fa-calendar-plus"></i> Add New Day</button>
+                <div class="section-footer">
+                    <button class="btn btn-outline btn-sm" onclick="resetSection('schedule')">Reset</button>
+                    <button class="btn btn-primary btn-sm" onclick="saveSection('schedule')">Save Schedule</button>
+                </div>
             </div>
         </div>
 
@@ -530,6 +374,10 @@
                 </div>
                 <div id="eventsList">
                     <!-- Event items injected here -->
+                </div>
+                <div class="section-footer">
+                    <button class="btn btn-outline btn-sm" onclick="resetSection('events')">Reset</button>
+                    <button class="btn btn-primary btn-sm" onclick="saveSection('events')">Save Events</button>
                 </div>
             </div>
         </div>
@@ -550,6 +398,10 @@
                     <label>Our Vision</label>
                     <textarea id="vision" class="form-control" rows="3"></textarea>
                 </div>
+                <div class="section-footer">
+                    <button class="btn btn-outline btn-sm" onclick="resetSection('about')">Reset</button>
+                    <button class="btn btn-primary btn-sm" onclick="saveSection('about')">Save About Info</button>
+                </div>
             </div>
         </div>
 
@@ -562,6 +414,10 @@
                 </div>
                 <div id="leadersList">
                     <!-- Leader items injected here -->
+                </div>
+                <div class="section-footer">
+                    <button class="btn btn-outline btn-sm" onclick="resetSection('leaders')">Reset</button>
+                    <button class="btn btn-primary btn-sm" onclick="saveSection('leaders')">Save Leaders</button>
                 </div>
             </div>
         </div>
@@ -601,6 +457,10 @@
                     <label><i class="fab fa-instagram" style="width: 20px;"></i> Instagram URL</label>
                     <input type="text" id="igLink" class="form-control" />
                 </div>
+                <div class="section-footer">
+                    <button class="btn btn-outline btn-sm" onclick="resetSection('contact')">Reset</button>
+                    <button class="btn btn-primary btn-sm" onclick="saveSection('contact')">Save Contact Info</button>
+                </div>
             </div>
         </div>
 
@@ -623,6 +483,8 @@
 
     <!-- Hidden File Input for Uploads -->
     <input type="file" id="universalFileInput" style="display: none;" accept="image/*" />
+
+    <div id="toast-container" class="toast-container"></div>
 
     <script src="data.js"></script>
     <script src="admin.js"></script>
