@@ -29,7 +29,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   try {
     const fetchPromise = fetch('/api/get-data');
     const timeoutPromise = new Promise((_, reject) => 
-      setTimeout(() => reject(new Error('Fetch timeout')), 3000)
+      setTimeout(() => reject(new Error('Fetch timeout')), 8000)
     );
 
     const response = await Promise.race([fetchPromise, timeoutPromise]);
