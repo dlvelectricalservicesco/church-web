@@ -5,8 +5,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Grace Community Church — A Place of Faith, Worship & Community</title>
-  <meta name="description"
+  <meta name="description" id="meta-description"
     content="Welcome to Grace Community Church. Join us for worship services, community events, and fellowship. View our announcements, schedules, and more." />
+  
+  <!-- Open Graph / Facebook -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" id="og-title" content="Grace Community Church">
+  <meta property="og:description" id="og-description" content="A Place of Faith, Worship, and Community.">
+  <meta property="og:image" content="hero-bg.png">
 
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -25,8 +31,9 @@
 <body class="is-loading">
   <!-- ============ LOADING OVERLAY ============ -->
   <div id="loading-overlay">
-    <div class="loader-spinner"></div>
-    <div class="loader-text">LOADING...</div>
+    <div class="loader-container">
+      <div class="loader-spinner"></div>
+    </div>
   </div>
   <!-- ============ NAVIGATION ============ -->
   <nav class="navbar" id="navbar">

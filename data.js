@@ -10,6 +10,7 @@ const churchData = {
     welcomeMessage: "Welcome to",
     heroTitle: "Grace Community Church",
     heroSubtitle: "A Place of Faith, Worship, and Community",
+    heroImage: "hero-bg.png",
 
     // --- About Section ---
     aboutStory: "Grace Community Church was founded in 1985 with a small group of believers who shared a vision of building a Christ-centered community. Over the years, our church has grown from humble beginnings into a vibrant congregation of faithful men, women, and families. Through decades of worship, service, and outreach, we continue to be a beacon of hope and love in our community.",

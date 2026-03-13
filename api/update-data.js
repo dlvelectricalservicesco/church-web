@@ -7,6 +7,13 @@ export default async function handler(request, response) {
 
     try {
         const { data } = request.body;
+        const authHeader = request.headers.authorization;
+        const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'admin123';
+
+        if (authHeader !== ADMIN_PASSWORD) {
+            return response.status(401).json({ error: 'Unauthorized' });
+        }
+
         const client = await db.connect();
 
         // Upsert logic for single church data record

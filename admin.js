@@ -5,7 +5,7 @@
 
 document.addEventListener('DOMContentLoaded', async () => {
     // --- Constants ---
-    const ADMIN_PASSWORD = 'admin123'; // Hardcoded for testing, as requested.
+    // Removed hardcoded ADMIN_PASSWORD for security.
 
     // --- State ---
     let localData = JSON.parse(JSON.stringify(window.churchData || {}));
@@ -93,9 +93,15 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     closeIconPicker.onclick = () => iconPickerModal.classList.remove('active');
 
-    // Try to fetch live data from the database API
+    // Try to fetch live data from the database API with a timeout
     try {
-        const response = await fetch('/api/get-data');
+        const fetchPromise = fetch('/api/get-data');
+        const timeoutPromise = new Promise((_, reject) => 
+            setTimeout(() => reject(new Error('Fetch timeout')), 3000)
+        );
+
+        const response = await Promise.race([fetchPromise, timeoutPromise]);
+        
         if (response.ok) {
             const dbData = await response.json();
             localData = dbData;
@@ -103,17 +109,17 @@ document.addEventListener('DOMContentLoaded', async () => {
             console.log('Loaded data from database for admin');
         }
     } catch (error) {
-        console.error('Error fetching for admin:', error);
+        console.error('Error fetching for admin or timeout:', error);
+        console.log('Admin using local data fallback');
     }
 
-    let isLogged = localStorage.getItem('church_admin_logged') === 'true';
-
-    // --- DOM Elements ---
     const loginOverlay = document.getElementById('loginOverlay');
     const loginPass = document.getElementById('loginPass');
     const loginBtn = document.getElementById('loginBtn');
     const loginError = document.getElementById('loginError');
     const logoutBtn = document.getElementById('logoutBtn');
+    const rememberMe = document.getElementById('rememberMe');
+    const togglePass = document.getElementById('togglePass');
 
     const tabBtns = document.querySelectorAll('.tab-btn');
     const tabContents = document.querySelectorAll('.tab-content');
@@ -123,28 +129,63 @@ document.addEventListener('DOMContentLoaded', async () => {
     const statusMsg = document.getElementById('saveStatus');
 
     // --- Authentication ---
+    let isLogged = (sessionStorage.getItem('church_admin_logged') === 'true') || (localStorage.getItem('church_admin_logged') === 'true');
+
     function checkAuth() {
         if (isLogged) {
             loginOverlay.classList.add('hidden');
             initDashboard();
         } else {
             loginOverlay.classList.remove('hidden');
+            loginPass.focus();
         }
     }
 
-    loginBtn.addEventListener('click', () => {
-        if (loginPass.value === ADMIN_PASSWORD) {
-            isLogged = true;
-            localStorage.setItem('church_admin_logged', 'true');
-            loginOverlay.style.opacity = '0';
-            setTimeout(() => {
-                loginOverlay.classList.add('hidden');
-                initDashboard();
-            }, 500);
-        } else {
+    // Toggle Password Visibility
+    togglePass.addEventListener('click', () => {
+        const type = loginPass.getAttribute('type') === 'password' ? 'text' : 'password';
+        loginPass.setAttribute('type', type);
+        togglePass.innerHTML = `<i class="fas fa-eye${type === 'password' ? '' : '-slash'}"></i>`;
+    });
+
+    loginBtn.addEventListener('click', async () => {
+        const password = loginPass.value;
+        if (!password) return;
+
+        loginBtn.disabled = true;
+        loginBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Unlocking...';
+        loginError.classList.add('hidden');
+        
+        try {
+            const response = await fetch('/api/verify-auth', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ password: password })
+            });
+            
+            if (response.ok) {
+                const result = await response.json();
+                isLogged = true;
+                
+                const storage = rememberMe.checked ? localStorage : sessionStorage;
+                storage.setItem('church_admin_logged', 'true');
+                storage.setItem('church_admin_token', result.token);
+                
+                loginOverlay.style.opacity = '0';
+                setTimeout(() => {
+                    loginOverlay.classList.add('hidden');
+                    initDashboard();
+                }, 500);
+            } else {
+                throw new Error('Invalid password');
+            }
+        } catch (error) {
             loginError.classList.remove('hidden');
             loginPass.value = '';
             loginPass.focus();
+        } finally {
+            loginBtn.disabled = false;
+            loginBtn.textContent = 'Unlock Dashboard';
         }
     });
 
@@ -154,7 +195,11 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     logoutBtn.addEventListener('click', () => {
         isLogged = false;
+        // Clear both storages
         localStorage.removeItem('church_admin_logged');
+        localStorage.removeItem('church_admin_token');
+        sessionStorage.removeItem('church_admin_logged');
+        sessionStorage.removeItem('church_admin_token');
         location.reload();
     });
 
@@ -183,7 +228,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     // --- Data Loading Functions ---
 
     function loadGeneralInfo() {
-        const fields = ['churchName', 'heroTitle', 'heroSubtitle'];
+        const fields = ['churchName', 'heroTitle', 'heroSubtitle', 'heroImage'];
         fields.forEach(id => {
             const el = document.getElementById(id);
             el.value = localData[id];
@@ -438,10 +483,12 @@ document.addEventListener('DOMContentLoaded', async () => {
         saveBtn.disabled = true;
 
         try {
+            const token = localStorage.getItem('church_admin_token');
             const response = await fetch('/api/update-data', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
+                    'Authorization': token
                 },
                 body: JSON.stringify({ data: localData }),
             });

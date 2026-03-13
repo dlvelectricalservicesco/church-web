@@ -16,7 +16,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     announcements: [],
     schedule: [],
     events: [],
+    events: [],
     leaders: [],
+    heroImage: "hero-bg.png",
     contact: { address: "", phone: "", email: "", officeHours: "", mapUrl: "" },
     socials: { facebook: "#", youtube: "#", instagram: "#" }
   };
@@ -24,37 +26,50 @@ document.addEventListener('DOMContentLoaded', async () => {
   let data = fallbackData;
   const loadingOverlay = document.getElementById('loading-overlay');
 
-  // Try to fetch live data from the database API
+  // Try to fetch live data from the database API with a timeout
   try {
-    const response = await fetch('/api/get-data');
+    const fetchPromise = fetch('/api/get-data');
+    const timeoutPromise = new Promise((_, reject) => 
+      setTimeout(() => reject(new Error('Fetch timeout')), 3000)
+    );
+
+    const response = await Promise.race([fetchPromise, timeoutPromise]);
+    
     if (response.ok) {
       const dbData = await response.json();
       data = dbData;
       console.log('Loaded data from database');
     }
   } catch (error) {
-    console.error('Error fetching from database:', error);
+    console.error('Error fetching from database or timeout:', error);
+    console.log('Using fallback data');
   }
 
   // ---- Data Rendering Functions ----
 
-  function renderGeneralInfo() {
-    document.title = `${data.churchName} — ${data.heroSubtitle}`;
-    document.getElementById('nav-church-name').textContent = data.churchName;
-    document.getElementById('footer-church-name').textContent = data.churchName;
-    document.getElementById('copyright-name').textContent = data.churchName;
+    function renderGeneralInfo() {
+        document.title = `${data.churchName} — ${data.heroSubtitle}`;
+        document.getElementById('nav-church-name').textContent = data.churchName;
+        document.getElementById('footer-church-name').textContent = data.churchName;
+        document.getElementById('copyright-name').textContent = data.churchName;
 
-    document.getElementById('hero-subtitle').textContent = data.welcomeMessage;
-    document.getElementById('hero-title').textContent = data.heroTitle;
-    document.getElementById('hero-text').textContent = data.heroSubtitle;
+        document.getElementById('hero-subtitle').textContent = data.welcomeMessage;
+        document.getElementById('hero-title').textContent = data.heroTitle;
+        document.getElementById('hero-text').textContent = data.heroSubtitle;
 
-    document.getElementById('about-story').textContent = data.aboutStory;
-    document.getElementById('mission-text').textContent = data.mission;
-    document.getElementById('vision-text').textContent = data.vision;
+        document.getElementById('about-story').textContent = data.aboutStory;
+        document.getElementById('mission-text').textContent = data.mission;
+        document.getElementById('vision-text').textContent = data.vision;
 
-    const tagline = document.getElementById('footer-tagline');
-    if (tagline) tagline.textContent = `${data.churchName}. Building lives, sharing hope, and serving together for God's glory.`;
-  }
+        const tagline = document.getElementById('footer-tagline');
+        if (tagline) tagline.textContent = `${data.churchName}. Building lives, sharing hope, and serving together for God's glory.`;
+
+        // Update Hero Background
+        const heroSection = document.getElementById('home');
+        if (heroSection && data.heroImage) {
+            heroSection.style.background = `url('${data.heroImage}') center/cover no-repeat`;
+        }
+    }
 
   function renderAnnouncements() {
     const container = document.getElementById('announcements-container');
@@ -184,22 +199,29 @@ document.addEventListener('DOMContentLoaded', async () => {
     `;
   }
 
-  // Run all renders
-  renderGeneralInfo();
-  renderAnnouncements();
-  renderSchedule();
-  renderEvents();
-  renderLeaders();
-  renderContact();
-  renderSocials();
-
   // ---- Remove Loading State ----
-  if (loadingOverlay) {
-    loadingOverlay.classList.add('hidden');
-    setTimeout(() => {
-      document.body.classList.remove('is-loading');
-    }, 500);
-  }
+  const hideLoading = () => {
+    if (loadingOverlay) {
+      loadingOverlay.classList.add('hidden');
+      setTimeout(() => {
+        document.body.classList.remove('is-loading');
+      }, 500);
+    }
+  };
+
+  // Run all renders
+  const applyAllRenders = () => {
+    renderGeneralInfo();
+    renderAnnouncements();
+    renderSchedule();
+    renderEvents();
+    renderLeaders();
+    renderContact();
+    renderSocials();
+    hideLoading();
+  };
+
+  applyAllRenders();
 
   // ---- UI Interaction Logic (Mobile Nav, etc.) ----
   const navbar = document.getElementById('navbar');
