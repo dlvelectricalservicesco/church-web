@@ -80,18 +80,34 @@ document.addEventListener('DOMContentLoaded', async () => {
         iconPickerModal.classList.add('active');
     };
 
-    function selectIcon(iconClass) {
-        const { section, idx, key } = currentIconTarget;
-        localData[section][idx][key] = iconClass;
-
-        if (section === 'announcements') loadAnnouncements();
-        if (section === 'events') loadEvents();
-
-        markUnsaved();
-        iconPickerModal.classList.remove('active');
-    }
-
     closeIconPicker.onclick = () => iconPickerModal.classList.remove('active');
+
+    // --- Image Upload Logic ---
+    let currentUploadTarget = null;
+    const universalFileInput = document.getElementById('universalFileInput');
+
+    window.triggerFileUpload = (id) => {
+        currentUploadTarget = id;
+        universalFileInput.click();
+    };
+
+    universalFileInput.addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = (event) => {
+            const base64 = event.target.result;
+            const input = document.getElementById(currentUploadTarget);
+            
+            // Handle both simple ID inputs and dynamic list items
+            if (input) {
+                input.value = base64;
+                input.dispatchEvent(new Event('input', { bubbles: true }));
+            }
+        };
+        reader.readAsDataURL(file);
+    });
 
     // Try to fetch live data from the database API with a timeout
     try {
@@ -222,6 +238,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         loadSchedule();
         loadEvents();
         loadAbout();
+        loadLeaders();
         loadContact();
     }
 
@@ -261,8 +278,8 @@ document.addEventListener('DOMContentLoaded', async () => {
             <div class="form-group" style="flex: 1;">
                 <label>Icon</label>
                 <div style="display: flex; gap: 5px;">
-                    <input type="text" class="form-control" style="flex: 1;" data-idx="${index}" data-key="icon" value="${item.icon}">
-                    <button class="btn btn-outline btn-sm" onclick="openIconPicker('announcements', ${index}, 'icon')"><i class="fas fa-eye"></i></button>
+                    <input type="text" class="form-control" data-idx="${index}" data-key="icon" value="${item.icon}">
+                    <button class="btn btn-outline btn-sm admin-visibility" onclick="openIconPicker('announcements', ${index}, 'icon')"><i class="fas fa-eye"></i></button>
                 </div>
             </div>
           </div>
@@ -318,7 +335,12 @@ document.addEventListener('DOMContentLoaded', async () => {
             dayDiv.className = 'admin-card';
             dayDiv.style.padding = '20px';
             dayDiv.innerHTML = `
-        <h4 style="margin-bottom: 15px; color: var(--color-primary);">${day.day} Service</h4>
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+            <div class="form-group" style="margin-bottom: 0; flex: 1;">
+                <input type="text" class="form-control" style="font-weight: 700; color: var(--color-primary); border: none; padding: 0; background: transparent; font-size: 1.1rem;" value="${day.day}" oninput="updateScheduleDay(${dayIdx}, this.value)">
+            </div>
+            <button class="delete-btn" onclick="deleteScheduleDay(${dayIdx})"><i class="fas fa-trash"></i></button>
+        </div>
         <div id="day-items-${dayIdx}">
           ${(day.items || []).map((item, itemIdx) => `
             <div style="display: flex; gap: 10px; margin-bottom: 10px; align-items: flex-end;">
@@ -328,11 +350,34 @@ document.addEventListener('DOMContentLoaded', async () => {
             </div>
           `).join('')}
         </div>
-        <button class="btn btn-outline btn-sm" style="margin-top: 10px;" onclick="addScheduleItem(${dayIdx})"><i class="fas fa-plus"></i> Add Item</button>
+        <button class="btn btn-outline btn-sm admin-visibility" style="margin-top: 10px;" onclick="addScheduleItem(${dayIdx})"><i class="fas fa-plus"></i> Add Item</button>
       `;
             list.appendChild(dayDiv);
         });
     }
+
+    window.updateScheduleDay = (dayIdx, val) => {
+        localData.schedule[dayIdx].day = val;
+        markUnsaved();
+    };
+
+    window.addScheduleDay = () => {
+        localData.schedule.push({
+            day: 'New Day',
+            icon: 'fas fa-calendar',
+            items: [{ time: '8:00 AM', title: 'New Service', desc: '' }]
+        });
+        loadSchedule();
+        markUnsaved();
+    };
+
+    window.deleteScheduleDay = (dayIdx) => {
+        if (confirm(`Delete entire ${localData.schedule[dayIdx].day} schedule?`)) {
+            localData.schedule.splice(dayIdx, 1);
+            loadSchedule();
+            markUnsaved();
+        }
+    };
 
     window.updateSchedule = (dayIdx, itemIdx, key, val) => {
         localData.schedule[dayIdx].items[itemIdx][key] = val;
@@ -379,7 +424,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             <label>Icon (Optional)</label>
             <div style="display: flex; gap: 5px;">
                 <input type="text" class="form-control" style="flex: 1;" data-idx="${index}" data-key="icon" value="${event.icon || 'fas fa-calendar-days'}">
-                <button class="btn btn-outline btn-sm" onclick="openIconPicker('events', ${index}, 'icon')"><i class="fas fa-eye"></i></button>
+                <button class="btn btn-outline btn-sm admin-visibility" onclick="openIconPicker('events', ${index}, 'icon')"><i class="fas fa-eye"></i></button>
             </div>
           </div>
         </div>
@@ -420,17 +465,74 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
 
     function loadAbout() {
-        document.getElementById('aboutStory').value = localData.aboutStory;
-        document.getElementById('mission').value = localData.mission;
-        document.getElementById('vision').value = localData.vision;
+        document.getElementById('aboutStory').value = localData.aboutStory || '';
+        document.getElementById('mission').value = localData.mission || '';
+        document.getElementById('vision').value = localData.vision || '';
 
         ['aboutStory', 'mission', 'vision'].forEach(id => {
-            document.getElementById(id).addEventListener('input', (e) => {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.addEventListener('input', (e) => {
                 localData[id] = e.target.value;
                 markUnsaved();
             });
         });
     }
+
+    function loadLeaders() {
+        const list = document.getElementById('leadersList');
+        if (!list) return;
+        list.innerHTML = '';
+
+        if (!Array.isArray(localData.leaders)) {
+            localData.leaders = [];
+        }
+
+        localData.leaders.forEach((leader, index) => {
+            const div = document.createElement('div');
+            div.className = 'list-item';
+            div.innerHTML = `
+                <div class="list-item-content">
+                    <div style="display: flex; gap: 15px; align-items: center; margin-bottom: 10px;">
+                        <img src="${leader.image || ''}" class="image-preview-sm" onerror="this.src='https://via.placeholder.com/50'">
+                        <div style="flex: 1;">
+                            <label style="font-size: 0.8rem; opacity: 0.7;">Leader Name</label>
+                            <input type="text" class="form-control" value="${leader.name}" oninput="updateLeader(${index}, 'name', this.value)">
+                        </div>
+                    </div>
+                    <div class="form-group"><label>Role / Title</label><input type="text" class="form-control" value="${leader.role}" oninput="updateLeader(${index}, 'role', this.value)"></div>
+                    <div class="form-group">
+                        <label>Image URL / Upload</label>
+                        <div style="display: flex; gap: 5px;">
+                            <input type="text" id="leader-img-${index}" class="form-control" value="${leader.image || ''}" oninput="updateLeader(${index}, 'image', this.value)">
+                            <button class="btn btn-outline btn-sm admin-visibility" onclick="triggerFileUpload('leader-img-${index}')"><i class="fas fa-upload"></i></button>
+                        </div>
+                    </div>
+                </div>
+                <button class="delete-btn" onclick="deleteLeader(${index})"><i class="fas fa-trash"></i></button>
+            `;
+            list.appendChild(div);
+        });
+    }
+
+    window.updateLeader = (idx, key, val) => {
+        localData.leaders[idx][key] = val;
+        markUnsaved();
+    };
+
+    window.deleteLeader = (idx) => {
+        if (confirm('Delete this leader?')) {
+            localData.leaders.splice(idx, 1);
+            loadLeaders();
+            markUnsaved();
+        }
+    };
+
+    document.getElementById('addLeader').addEventListener('click', () => {
+        localData.leaders.push({ name: 'New Leader', role: 'Role here', icon: 'fas fa-user', image: '' });
+        loadLeaders();
+        markUnsaved();
+    });
 
     function loadContact() {
         document.getElementById('contactAddress').value = localData.contact.address;
