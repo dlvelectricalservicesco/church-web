@@ -255,6 +255,26 @@
             color: var(--color-text-light);
             text-align: center;
         }
+
+        /* Improved Visibility for Admin Buttons */
+        .btn-outline.admin-visibility {
+            color: var(--color-primary) !important;
+            border-color: var(--color-primary) !important;
+            background: rgba(26, 58, 92, 0.05);
+        }
+        .btn-outline.admin-visibility:hover {
+            background: var(--color-primary);
+            color: white !important;
+        }
+        
+        /* Image Preview Style */
+        .image-preview-sm {
+            width: 50px;
+            height: 50px;
+            object-fit: cover;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--color-gray);
+        }
     </style>
 </head>
 
@@ -310,6 +330,7 @@
             <button class="tab-btn" data-tab="schedule">Service Schedule</button>
             <button class="tab-btn" data-tab="events">Upcoming Events</button>
             <button class="tab-btn" data-tab="about">About & Mission</button>
+            <button class="tab-btn" data-tab="leaders">Church Leaders</button>
             <button class="tab-btn" data-tab="contact">Contact & Socials</button>
         </div>
 
@@ -332,8 +353,11 @@
                     <textarea id="heroSubtitle" class="form-control" rows="2"></textarea>
                 </div>
                 <div class="form-group">
-                    <label>Hero Background Image URL</label>
-                    <input type="text" id="heroImage" class="form-control" placeholder="e.g. hero-bg.png or https://example.com/image.jpg" />
+                    <label>Hero Background Image</label>
+                    <div style="display: flex; gap: 10px; align-items: center;">
+                        <input type="text" id="heroImage" class="form-control" placeholder="URL or Base64" />
+                        <button class="btn btn-outline btn-sm admin-visibility" onclick="triggerFileUpload('heroImage')"><i class="fas fa-upload"></i></button>
+                    </div>
                 </div>
             </div>
         </div>
@@ -361,6 +385,7 @@
                 <div id="scheduleList">
                     <!-- Days and their items injected here -->
                 </div>
+                <button class="btn btn-primary btn-sm" style="margin-top: 20px;" onclick="addScheduleDay()"><i class="fas fa-calendar-plus"></i> Add New Day</button>
             </div>
         </div>
 
@@ -392,6 +417,19 @@
                 <div class="form-group">
                     <label>Our Vision</label>
                     <textarea id="vision" class="form-control" rows="3"></textarea>
+                </div>
+            </div>
+        </div>
+
+        <!-- LEADERS TAB -->
+        <div id="leaders" class="tab-content hidden">
+            <div class="admin-card">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                    <h3>Manage Church Leaders</h3>
+                    <button class="btn btn-primary btn-sm" id="addLeader"><i class="fas fa-user-plus"></i> Add Leader</button>
+                </div>
+                <div id="leadersList">
+                    <!-- Leader items injected here -->
                 </div>
             </div>
         </div>
@@ -461,6 +499,9 @@
             </div>
         </div>
     </div>
+
+    <!-- Hidden File Input for Uploads -->
+    <input type="file" id="universalFileInput" style="display: none;" accept="image/*" />
 
     <script src="data.js"></script>
     <script src="admin.js"></script>

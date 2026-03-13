@@ -483,7 +483,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         saveBtn.disabled = true;
 
         try {
-            const token = localStorage.getItem('church_admin_token');
+            const token = localStorage.getItem('church_admin_token') || sessionStorage.getItem('church_admin_token');
             const response = await fetch('/api/update-data', {
                 method: 'POST',
                 headers: {

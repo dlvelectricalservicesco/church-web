@@ -262,13 +262,14 @@ img {
   transform: rotate(-45deg);
 }
 
-/* ---------- HERO SECTION ---------- */
 .hero {
   position: relative;
   min-height: 100vh;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start; /* Changed from center to prevent title jumping */
+  padding-top: 15vh; /* Fixed starting point for the title area */
   text-align: center;
   color: var(--color-white);
 }
@@ -315,6 +316,7 @@ img {
   color: rgba(255, 255, 255, 0.9);
   margin-bottom: 36px;
   line-height: 1.6;
+  white-space: pre-line;
 }
 
 .hero-buttons {
@@ -530,6 +532,7 @@ img {
   font-size: 0.95rem;
   line-height: 1.7;
   margin-bottom: 16px;
+  white-space: pre-line;
 }
 
 .card-meta {
@@ -693,6 +696,7 @@ img {
   font-size: 0.93rem;
   line-height: 1.6;
   margin-bottom: 12px;
+  white-space: pre-line;
 }
 
 .event-meta {
@@ -746,6 +750,7 @@ img {
   color: var(--color-text-light);
   font-size: 0.98rem;
   line-height: 1.8;
+  white-space: pre-line;
 }
 
 /* Mission/Vision */
@@ -796,6 +801,7 @@ img {
   color: var(--color-text-light);
   font-size: 0.95rem;
   line-height: 1.7;
+  white-space: pre-line;
 }
 
 /* Leaders */
