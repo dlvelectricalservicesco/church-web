@@ -245,6 +245,21 @@ document.addEventListener('DOMContentLoaded', async () => {
     const container = document.getElementById('events-container');
     if (!container) return;
 
+    container.innerHTML = data.events.map(event => `
+      <div class="event-card">
+        <div class="event-date">
+          <span class="event-month">${event.month}</span>
+          <span class="event-day-num">${event.day}</span>
+        </div>
+        <div class="event-details" style="flex: 1;">
+          <h3 class="event-title">${event.title}</h3>
+          <p class="event-description">${event.desc}</p>
+          <div class="event-meta">
+            <span><i class="far fa-clock"></i> ${event.time}</span>
+            <span><i class="fas fa-location-dot"></i> ${event.location}</span>
+          </div>
+        </div>
+      </div>
     `).join('');
 
     // Initialize auto-scroll for events
