@@ -505,7 +505,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             div.innerHTML = `
                 <div class="list-item-content">
                     <div style="display: flex; gap: 15px; align-items: center; margin-bottom: 10px;">
-                        <img src="${leader.image || ''}" class="image-preview-sm" onerror="this.src='https://via.placeholder.com/50'">
+                        <img src="${leader.image || ''}" class="image-preview-sm" onerror="this.src='https://placehold.co/50'">
                         <div style="flex: 1;">
                             <label style="font-size: 0.8rem; opacity: 0.7;">Leader Name</label>
                             <input type="text" class="form-control" value="${leader.name}" oninput="updateLeader(${index}, 'name', this.value)">
