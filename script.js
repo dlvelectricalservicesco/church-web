@@ -75,8 +75,13 @@ document.addEventListener('DOMContentLoaded', async () => {
     const container = document.getElementById('announcements-container');
     if (!container) return;
 
-    container.innerHTML = data.announcements.map(item => `
-      <div class="card announcement-card">
+    // Sort announcements by date (latest first) if date is available
+    const sortedAnnouncements = [...data.announcements].sort((a, b) => {
+        return new Date(b.date) - new Date(a.date);
+    });
+
+    container.innerHTML = sortedAnnouncements.map((item, index) => `
+      <div class="card announcement-card" onclick="openAnnouncementDrawer(${index})">
         ${item.badge ? `<div class="card-badge ${item.badgeClass || ''}">${item.badge}</div>` : ''}
         <div class="card-icon"><i class="${item.icon || 'fas fa-bullhorn'}"></i></div>
         <h3 class="card-title">${item.title}</h3>
@@ -84,8 +89,103 @@ document.addEventListener('DOMContentLoaded', async () => {
         <div class="card-meta">
           <span><i class="far fa-calendar"></i> ${item.date}</span>
         </div>
+        <div class="card-read-more">Click to read more <i class="fas fa-arrow-right"></i></div>
       </div>
     `).join('');
+
+    // Initialize slider after rendering
+    initAnnouncementSlider();
+  }
+
+  // --- Announcement Slider Logic ---
+  let sliderIndex = 0;
+  let sliderInterval;
+
+  function initAnnouncementSlider() {
+    const track = document.getElementById('announcements-container');
+    const prevBtn = document.getElementById('sliderPrev');
+    const nextBtn = document.getElementById('sliderNext');
+    if (!track || !prevBtn || !nextBtn) return;
+
+    const cards = track.querySelectorAll('.announcement-card');
+    const totalCards = cards.length;
+    if (totalCards === 0) return;
+
+    const updateSlider = () => {
+      const cardWidth = cards[0].offsetWidth + 30; // 30 is the gap
+      track.scrollTo({
+        left: sliderIndex * cardWidth,
+        behavior: 'smooth'
+      });
+    };
+
+    nextBtn.onclick = () => {
+      sliderIndex = (sliderIndex + 1) % totalCards;
+      updateSlider();
+      resetSliderInterval();
+    };
+
+    prevBtn.onclick = () => {
+      sliderIndex = (sliderIndex - 1 + totalCards) % totalCards;
+      updateSlider();
+      resetSliderInterval();
+    };
+
+    // Auto-slide if more than 3
+    function startSliderInterval() {
+      if (totalCards > 3) {
+        sliderInterval = setInterval(() => {
+          sliderIndex = (sliderIndex + 1) % totalCards;
+          updateSlider();
+        }, 5000);
+      }
+    }
+
+    function resetSliderInterval() {
+      clearInterval(sliderInterval);
+      startSliderInterval();
+    }
+
+    startSliderInterval();
+  }
+
+  // --- Announcement Drawer Logic ---
+  window.openAnnouncementDrawer = (index) => {
+    const sortedAnnouncements = [...data.announcements].sort((a, b) => new Date(b.date) - new Date(a.date));
+    const item = sortedAnnouncements[index];
+    if (!item) return;
+
+    const overlay = document.getElementById('drawerOverlay');
+    const content = document.getElementById('drawerContent');
+    
+    content.innerHTML = `
+        <div class="drawer-header-img" style="background: var(--color-primary); padding: 40px; border-radius: 12px; margin-bottom: 30px; display: flex; align-items: center; justify-content: center;">
+            <i class="${item.icon || 'fas fa-bullhorn'}" style="font-size: 4rem; color: var(--color-accent);"></i>
+        </div>
+        <div class="card-badge ${item.badgeClass || ''}" style="display: inline-block; margin-bottom: 15px;">${item.badge || 'Announcement'}</div>
+        <h2 style="font-size: 2rem; margin-bottom: 10px; color: var(--color-primary-dark);">${item.title}</h2>
+        <p style="color: var(--color-text-light); margin-bottom: 25px;"><i class="far fa-calendar" style="margin-right: 8px;"></i> ${item.date}</p>
+        <div class="drawer-details" style="font-size: 1.1rem; line-height: 1.8; color: var(--color-text); white-space: pre-line;">
+            ${item.text}
+        </div>
+    `;
+
+    overlay.classList.add('active');
+    document.body.style.overflow = 'hidden';
+  };
+
+  const closeDrawer = () => {
+    document.getElementById('drawerOverlay').classList.remove('active');
+    document.body.style.overflow = '';
+  };
+
+  if (document.getElementById('drawerClose')) {
+      document.getElementById('drawerClose').onclick = closeDrawer;
+  }
+  if (document.getElementById('drawerOverlay')) {
+      document.getElementById('drawerOverlay').onclick = (e) => {
+          if (e.target.id === 'drawerOverlay') closeDrawer();
+      };
   }
 
   function renderSchedule() {
