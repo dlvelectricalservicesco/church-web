@@ -180,9 +180,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     const content = document.getElementById('drawerContent');
     
     content.innerHTML = `
-        <div class="drawer-header-img" style="background: var(--color-primary); padding: 40px; border-radius: 12px; margin-bottom: 30px; display: flex; align-items: center; justify-content: center;">
-            <i class="${item.icon || 'fas fa-bullhorn'}" style="font-size: 4rem; color: var(--color-accent);"></i>
-        </div>
         <div class="card-badge ${item.badgeClass || ''}" style="display: inline-block; margin-bottom: 15px;">${item.badge || 'Announcement'}</div>
         <h2 style="font-size: 2rem; margin-bottom: 10px; color: var(--color-primary-dark);">${item.title}</h2>
         <p style="color: var(--color-text-light); margin-bottom: 25px;"><i class="far fa-calendar" style="margin-right: 8px;"></i> ${item.date}</p>
