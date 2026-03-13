@@ -740,7 +740,6 @@ img {
 .events-list::-webkit-scrollbar-thumb {
   background: transparent;
   border-radius: 10px;
-  transition: background 0.3s ease;
 }
 
 .events-list:hover::-webkit-scrollbar-thumb {
