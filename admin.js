@@ -80,6 +80,17 @@ document.addEventListener('DOMContentLoaded', async () => {
         iconPickerModal.classList.add('active');
     };
 
+    function selectIcon(iconClass) {
+        const { section, idx, key } = currentIconTarget;
+        localData[section][idx][key] = iconClass;
+
+        if (section === 'announcements') loadAnnouncements();
+        if (section === 'events') loadEvents();
+
+        markUnsaved();
+        iconPickerModal.classList.remove('active');
+    }
+
     closeIconPicker.onclick = () => iconPickerModal.classList.remove('active');
 
     // --- Image Upload Logic ---
