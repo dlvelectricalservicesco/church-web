@@ -127,10 +127,10 @@ const churchData = {
 
     // --- Leaders ---
     leaders: [
-        { name: "Pastor John Santos", role: "Senior Pastor", icon: "fas fa-user" },
-        { name: "Pastor Maria Cruz", role: "Associate Pastor", icon: "fas fa-user" },
-        { name: "Bro. David Reyes", role: "Worship Leader", icon: "fas fa-user" },
-        { name: "Sis. Ruth Mendoza", role: "Youth Ministry Head", icon: "fas fa-user" }
+        { name: "Pastor John Santos", role: "Senior Pastor", icon: "male-avatar.png" },
+        { name: "Pastor Maria Cruz", role: "Associate Pastor", icon: "female-avatar.png" },
+        { name: "Bro. David Reyes", role: "Worship Leader", icon: "male-avatar.png" },
+        { name: "Sis. Ruth Mendoza", role: "Youth Ministry Head", icon: "female-avatar.png" }
     ],
 
     // --- Contact Information ---
