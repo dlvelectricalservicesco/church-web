@@ -16,7 +16,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     announcements: [],
     schedule: [],
     events: [],
-    events: [],
     leaders: [],
     heroImage: "hero-bg.png",
     contact: { address: "", phone: "", email: "", officeHours: "", mapUrl: "" },
