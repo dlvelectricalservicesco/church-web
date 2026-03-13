@@ -346,7 +346,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             div.innerHTML = `
         <div class="list-item-content">
           <div class="form-group"><label>Title</label><input type="text" class="form-control" data-idx="${index}" data-key="title" value="${item.title}"></div>
-          <div class="form-group"><label>Date</label><input type="date" class="form-control" data-idx="${index}" data-key="date" value="${pickerDate}"></div>
+          <div class="form-group"><label>Date (Calendar Picker)</label><input type="date" class="form-control" data-idx="${index}" data-key="date" value="${pickerDate}"></div>
           <div class="form-group"><label>Content</label><textarea class="form-control" data-idx="${index}" data-key="text">${item.text}</textarea></div>
           <div style="display: flex; gap: 10px;">
             <div class="form-group" style="flex: 1;"><label>Badge Text</label><input type="text" class="form-control" data-idx="${index}" data-key="badge" value="${item.badge}"></div>
@@ -371,22 +371,13 @@ document.addEventListener('DOMContentLoaded', async () => {
             el.addEventListener('input', (e) => {
                 const { idx, key } = e.target.dataset;
                 let val = e.target.value;
-                if (key === 'date') {
-                    // Convert "YYYY-MM-DD" to readable string for preview/data
+                if (key === 'date' && val) {
                     const d = new Date(val);
-                    val = d.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+                    if (!isNaN(d.getTime())) {
+                        val = d.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+                    }
                 }
                 localData.announcements[idx][key] = val;
-                markUnsaved();
-            });
-        });
-    }
-
-        // Add listeners
-        list.querySelectorAll('input, textarea').forEach(el => {
-            el.addEventListener('input', (e) => {
-                const { idx, key } = e.target.dataset;
-                localData.announcements[idx][key] = e.target.value;
                 markUnsaved();
             });
         });
@@ -405,7 +396,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             id: Date.now(),
             title: 'New Announcement',
             text: 'Description here...',
-            date: 'Today',
+            date: new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }),
             badge: 'New',
             badgeClass: '',
             icon: 'fas fa-bullhorn'
@@ -440,7 +431,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             return `
             <div style="display: flex; gap: 10px; margin-bottom: 10px; align-items: flex-end;">
               <div class="form-group" style="flex: 1.5; margin-bottom: 0;">
-                <label>Time Range</label>
+                <label>Time Range Picker</label>
                 <div style="display: flex; gap: 5px; align-items: center;">
                   <input type="time" class="form-control" value="${start}" onchange="updateScheduleTime(${dayIdx}, ${itemIdx}, 'start', this.value)">
                   <span style="font-size: 0.8rem; font-weight: 700; color: var(--color-text-muted);">TO</span>
@@ -455,7 +446,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             </div>
           `}).join('')}
         </div>
-        <button class="btn btn-outline btn-sm admin-visibility" style="margin-top: 10px;" onclick="addScheduleItem(${dayIdx})"><i class="fas fa-plus"></i> Add Service Item</button>
+        <button class="btn btn-outline btn-sm admin-visibility" style="margin-top: 10px; display: flex; align-items: center; justify-content: center; gap: 8px;" onclick="addScheduleItem(${dayIdx})"><i class="fas fa-plus"></i> Add Service Item</button>
       `;
             list.appendChild(dayDiv);
         });
@@ -464,14 +455,11 @@ document.addEventListener('DOMContentLoaded', async () => {
     window.updateScheduleTime = (dayIdx, itemIdx, type, val) => {
         const item = localData.schedule[dayIdx].items[itemIdx];
         const [start, end] = parseTimeRange(item.time);
-        
         const newStart = type === 'start' ? val : start;
         const newEnd = type === 'end' ? val : end;
-        
         item.time = `${formatTime12h(newStart)} - ${formatTime12h(newEnd)}`;
         markUnsaved();
     };
-    }
 
     window.updateScheduleDay = (dayIdx, val) => {
         localData.schedule[dayIdx].day = val;
@@ -482,7 +470,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         localData.schedule.push({
             day: 'New Day',
             icon: 'fas fa-calendar',
-            items: [{ time: '8:00 AM', title: 'New Service', desc: '' }]
+            items: [{ time: '08:00 AM - 09:00 AM', title: 'New Service', desc: '' }]
         });
         loadSchedule();
         markUnsaved();
@@ -508,7 +496,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     };
 
     window.addScheduleItem = (dayIdx) => {
-        localData.schedule[dayIdx].items.push({ time: '0:00 AM', title: 'New Service', desc: '' });
+        localData.schedule[dayIdx].items.push({ time: '09:00 AM - 10:00 AM', title: 'New Service', desc: '' });
         loadSchedule();
         markUnsaved();
     };
@@ -528,12 +516,12 @@ document.addEventListener('DOMContentLoaded', async () => {
             div.className = 'list-item';
             div.innerHTML = `
         <div class="list-item-content">
-          <div class="form-group"><label>Event Date</label><input type="date" class="form-control" data-idx="${index}" data-key="fullDate" value="${pickerDate}"></div>
+          <div class="form-group"><label>Event Date (Calendar)</label><input type="date" class="form-control" data-idx="${index}" data-key="fullDate" value="${pickerDate}"></div>
           <div class="form-group"><label>Event Title</label><input type="text" class="form-control" data-idx="${index}" data-key="title" value="${event.title}"></div>
           <div class="form-group"><label>Description</label><textarea class="form-control" data-idx="${index}" data-key="desc">${event.desc}</textarea></div>
           <div style="display: flex; gap: 10px;">
             <div class="form-group" style="flex: 1.5; margin-bottom: 0;">
-                <label>Time Range</label>
+                <label>Time Range Picker</label>
                 <div style="display: flex; gap: 5px; align-items: center;">
                   <input type="time" class="form-control" value="${parseTimeRange(event.time)[0]}" onchange="updateEventTime(${index}, 'start', this.value)">
                   <span style="font-size: 0.8rem; font-weight: 700; color: var(--color-text-muted);">TO</span>
@@ -543,7 +531,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             <div class="form-group" style="flex: 1;"><label>Location</label><input type="text" class="form-control" data-idx="${index}" data-key="location" value="${event.location}"></div>
           </div>
           <div class="form-group" style="margin-top: 15px;">
-            <label>Link Icon Picker</label>
+            <label>Choose Icon</label>
             <div style="display: flex; gap: 5px;">
                 <button class="btn btn-outline btn-sm admin-visibility" onclick="openIconPicker('events', ${index}, 'icon')" style="flex:1; justify-content: center; gap: 10px;">
                     <i class="${event.icon || 'fas fa-calendar-days'}"></i> Choose Icon
@@ -564,8 +552,10 @@ document.addEventListener('DOMContentLoaded', async () => {
                 if (key === 'fullDate') {
                     const months = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
                     const d = new Date(val);
-                    localData.events[idx].month = months[d.getMonth()];
-                    localData.events[idx].day = String(d.getDate()).padStart(2, '0');
+                    if (!isNaN(d.getTime())) {
+                        localData.events[idx].month = months[d.getMonth()];
+                        localData.events[idx].day = String(d.getDate()).padStart(2, '0');
+                    }
                     markUnsaved();
                     return;
                 }
@@ -599,7 +589,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             day: '01',
             title: 'New Event',
             desc: 'Details...',
-            time: '10:00 AM',
+            time: '10:00 AM - 11:00 AM',
             location: 'Church'
         });
         loadEvents();
