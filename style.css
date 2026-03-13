@@ -720,9 +720,14 @@ img {
   max-height: 520px;
   overflow-y: auto;
   padding: 10px 15px 40px 5px; /* Added padding at bottom for fade space */
-  scrollbar-width: none; /* Firefox */
+  scrollbar-width: auto; /* Show on Firefox */
   scrollbar-color: transparent transparent;
   scroll-behavior: smooth;
+  transition: scrollbar-color 0.3s ease;
+}
+
+.events-list:hover {
+  scrollbar-color: var(--color-accent) transparent;
 }
 
 .events-list::-webkit-scrollbar {
