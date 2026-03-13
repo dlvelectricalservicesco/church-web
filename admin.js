@@ -621,12 +621,17 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
 
         localData.leaders.forEach((leader, index) => {
+            const isImage = leader.icon && (/\.(png|jpg|jpeg|webp|gif|svg)$/i.test(leader.icon) || leader.icon.startsWith('data:image/'));
+            const previewContent = isImage 
+                ? `<img src="${leader.icon}" class="image-preview-sm">` 
+                : `<div class="image-preview-sm" style="display:flex;align-items:center;justify-content:center;background:var(--color-light);color:var(--color-accent);font-size:1.2rem;"><i class="${leader.icon || 'fas fa-user'}"></i></div>`;
+
             const div = document.createElement('div');
             div.className = 'list-item';
             div.innerHTML = `
                 <div class="list-item-content">
                     <div style="display: flex; gap: 15px; align-items: center; margin-bottom: 10px;">
-                        <img src="${leader.image || ''}" class="image-preview-sm" onerror="this.src='https://placehold.co/50'">
+                        ${previewContent}
                         <div style="flex: 1;">
                             <label style="font-size: 0.8rem; opacity: 0.7;">Leader Name</label>
                             <input type="text" class="form-control" value="${leader.name}" oninput="updateLeader(${index}, 'name', this.value)">
@@ -634,10 +639,10 @@ document.addEventListener('DOMContentLoaded', async () => {
                     </div>
                     <div class="form-group"><label>Role / Title</label><input type="text" class="form-control" value="${leader.role}" oninput="updateLeader(${index}, 'role', this.value)"></div>
                     <div class="form-group">
-                        <label>Image URL / Upload</label>
+                        <label>Image (Local File/URL/Icon Class)</label>
                         <div style="display: flex; gap: 5px;">
-                            <input type="text" id="leader-img-${index}" class="form-control" value="${leader.image || ''}" oninput="updateLeader(${index}, 'image', this.value)">
-                            <button class="btn btn-outline btn-sm admin-visibility" onclick="triggerFileUpload('leader-img-${index}')"><i class="fas fa-upload"></i></button>
+                            <input type="text" id="leader-icon-${index}" class="form-control" value="${leader.icon || ''}" oninput="updateLeader(${index}, 'icon', this.value)">
+                            <button class="btn btn-outline btn-sm admin-visibility" onclick="triggerFileUpload('leader-icon-${index}')"><i class="fas fa-upload"></i></button>
                         </div>
                     </div>
                 </div>

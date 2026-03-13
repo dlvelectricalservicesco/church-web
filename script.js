@@ -301,7 +301,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (!container) return;
 
     container.innerHTML = data.leaders.map(leader => {
-      const isImage = leader.icon && (/\.(png|jpg|jpeg|webp|gif|svg)$/i.test(leader.icon));
+      const isImage = leader.icon && (/\.(png|jpg|jpeg|webp|gif|svg)$/i.test(leader.icon) || leader.icon.startsWith('data:image/'));
       const avatarContent = isImage 
         ? `<img src="${leader.icon}" alt="${leader.name}" class="avatar-img">` 
         : `<i class="${leader.icon}"></i>`;
