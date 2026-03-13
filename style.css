@@ -993,6 +993,13 @@ img {
   justify-content: center;
   font-size: 2rem;
   box-shadow: 0 5px 15px rgba(26,58,92,0.2);
+  overflow: hidden; /* Added to clip images */
+}
+
+.avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .leader-card h4 {

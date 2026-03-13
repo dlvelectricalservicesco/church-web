@@ -300,13 +300,20 @@ document.addEventListener('DOMContentLoaded', async () => {
     const container = document.getElementById('leaders-container');
     if (!container) return;
 
-    container.innerHTML = data.leaders.map(leader => `
-      <div class="leader-card">
-        <div class="leader-avatar"><i class="${leader.icon}"></i></div>
-        <h4>${leader.name}</h4>
-        <p class="leader-role">${leader.role}</p>
-      </div>
-    `).join('');
+    container.innerHTML = data.leaders.map(leader => {
+      const isImage = leader.icon && (leader.icon.endsWith('.png') || leader.icon.endsWith('.jpg') || leader.icon.endsWith('.jpeg'));
+      const avatarContent = isImage 
+        ? `<img src="${leader.icon}" alt="${leader.name}" class="avatar-img">` 
+        : `<i class="${leader.icon}"></i>`;
+
+      return `
+        <div class="leader-card">
+          <div class="leader-avatar">${avatarContent}</div>
+          <h4>${leader.name}</h4>
+          <p class="leader-role">${leader.role}</p>
+        </div>
+      `;
+    }).join('');
   }
 
   function renderContact() {
